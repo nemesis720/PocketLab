@@ -1,0 +1,5 @@
+{
+  "cpu": ".venv-cpu",
+  "gpu": ".venv-gpu",
+  "directml_adapter": 0
+}

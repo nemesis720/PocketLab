@@ -1,0 +1,6 @@
+numpy>=1.26
+matplotlib>=3.8
+reportlab>=4.2
+psutil>=5.9
+qrcode[pil]>=7.4
+cryptography>=43

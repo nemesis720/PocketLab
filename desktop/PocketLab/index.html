@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101319"><meta name="key" content="@TOKEN@"><title>PocketLab 0.6.5</title>
+<style>
+*{box-sizing:border-box}body{background:#101319;color:#edf0f5;margin:0;font:15px system-ui;--lime:#c2f98c;--line:#303641}
+header,footer,.row{display:flex;align-items:center;gap:8px}header,main,footer{max-width:810px;margin:auto;padding:16px}header{padding-top:22px}b{font-size:19px;letter-spacing:-.8px}
+svg{width:33px}#deviceName{border-right:1px solid #ffffff30;padding-right:9px}
+#mode[data-state="offline"]{background:#302932}
+#mode[data-state="offline"] #status{color:#ffb8a5}
+#mode[data-state="busy"] #status{color:#ffdb90}
+#panel{max-height:min(65dvh,calc(100dvh - 185px))!important}
+#status{font:12px monospace;color:var(--lime)}button{background:#252b35;color:inherit;border:none;border-radius:11px;padding:0 13px;min-height:44px;font:bold 14px system-ui;cursor:pointer}button:disabled{opacity:.4}button:hover{filter:brightness(1.17)}
+input{background:none;color:inherit;font:bold 24px system-ui;border:0;width:100%;padding:0;letter-spacing:-1px}small,.label{color:#a2adbf;font-size:12px}.label{font:12px monospace;letter-spacing:.8px}
+section{margin:18px 0;border:1px solid var(--line);border-radius:16px;background:#191e27;overflow:hidden}section:focus-within{border-color:#91b87b}
+.row{padding:8px 12px}.run, #all{color:#14200f;background:var(--lime)}.run{width:44px;border-radius:50%;font-size:17px}.del{margin-left:auto;background:none;color:#b4bfd2;font-size:21px}
+textarea,pre{width:100%;font:15px/1.6 Consolas,monospace;color:#d8e4ff;background:none;padding:8px 15px 16px;margin:0;border:0;outline:none;resize:vertical;tab-size:4}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#cee9be;padding:14px}.result{background:#12171d}.result:not(:empty){border-top:1px solid var(--line)}.error pre,#msg{color:#ffada7}img{width:100%;display:block}
+footer{position:fixed;bottom:0;left:0;right:0;background:#101319f7;border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom))}footer button{flex:1;padding:0 7px}main{padding-bottom:115px}#msg{margin-top:8px}#all{flex:1.35}#note{display:block;margin-top:6px}
+
+nav{position:sticky;top:0;background:#101319;z-index:3;max-width:810px;margin:auto;display:flex;padding:0 8px;border-block:1px solid var(--line)}
+nav button{font-size:14px;font-weight:500;background:none;flex:auto;padding:0 4px}
+nav button[aria-expanded=true]{background:#27382b;color:var(--lime)}
+#panel{position:absolute;top:100%;left:10px;min-width:min(280px,94vw);max-height:70dvh;overflow:auto;padding:6px;border:1px solid #394353;border-radius:14px;background:#1c222c;box-shadow:0 14px 42px #0009}
+#panel button{display:block;width:100%;text-align:left;padding:0 14px}
+#panel button:hover,#panel button:focus{background:#303946}
+#panel hr{border:none;border-top:1px solid #394353;margin:4px}
+section.selected{border-color:#789961}
+.hideOutputs .result{display:none}
+.large textarea,.large pre{font-size:18px}
+header{padding-block:10px}
+#msg:not(:empty){position:sticky;top:50px;background:#281c23;padding:10px;z-index:2}
+@media print{header,nav,footer,.del,.run,#note,#msg,textarea{display:none!important}body,section,pre,.result,.label,input{background:white!important;color:black!important}main{padding:0}section{overflow:visible;border:0}img{max-height:80vh;object-fit:contain}.result{display:block!important}}
+@media screen{.printSource{display:none}}
+dialog{margin:0;width:min(405px,96vw);max-width:none;height:100dvh;max-height:100dvh;background:#141922;color:inherit;border:0;border-right:1px solid var(--line);padding:16px;overflow:auto;overflow-wrap:anywhere}
+dialog::backdrop{background:#030509a8}
+dialog .row{padding:6px 0;flex-wrap:wrap}
+dialog button{font-size:13px;padding:0 10px;overflow-wrap:anywhere}
+dialog input{background:#232934;border:1px solid #394452;padding:12px;border-radius:10px;font-size:16px;font-weight:400;letter-spacing:0}
+dialog h3{font-size:14px;letter-spacing:.2px;margin:24px 0 10px}
+#tools{display:grid;place-items:center;background:transparent;padding:0;width:44px}#tools:hover,#tools:focus-visible{background:#252b35}
+#mode{margin-left:auto;display:flex;align-items:center;gap:9px;background:#25362e;color:var(--lime);padding:0 10px}
+#drawerClose{margin-left:auto;font-size:20px}
+#drawerTabs{display:flex;gap:2px;border-bottom:1px solid var(--line);padding:8px 0 12px}
+#drawerTabs button{flex:auto;background:transparent;padding:0 5px}
+#drawerTabs .active,.choice.active{background:#2b4236;color:var(--lime)}
+#notice{color:#ffd299;white-space:pre-wrap}
+#listing>div,#vars>div,#matches button,.metric{display:block;background:#1d242e;padding:12px;border-radius:12px;margin:8px 0;line-height:1.5}
+#matches button{text-align:left;width:100%;white-space:pre-wrap}
+#drawer code{font-size:13px;color:#c3e2ff;white-space:pre-wrap}
+#drawer small{display:block;font-size:13px}
+#drawer meter{width:100%;height:17px}
+#drawer p{font-size:14px;line-height:1.5}
+#drawer .choice{width:100%;margin:4px 0;text-align:left}
+@media(max-width:435px){header{gap:5px;padding-inline:8px}header b{font-size:17px}}
+@media print{dialog{display:none!important}}
+.editor{position:relative}
+.editor textarea,.editor .paint{display:block;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;letter-spacing:0;font-variant-ligatures:none;padding:8px 15px 16px;line-height:1.6;overflow:auto;tab-size:4;resize:none;border-radius:0;min-height:52px}
+.editor .paint{position:absolute;inset:0;height:100%;pointer-events:none;color:#d8e4ff;overflow:hidden}
+.editor textarea{position:relative;color:transparent;-webkit-text-fill-color:transparent;caret-color:#f5ffe8}
+.editor textarea::selection{background:#517fa975}
+.paint .kw{color:#dfa4ff}.paint .str{color:#c5ed93}.paint .num{color:#ffbd88}.paint .fn{color:#87ceff}.paint .comment{color:#94a4b6;font-style:normal}
+.suggest{display:flex;overflow-x:auto;gap:6px;padding:5px 10px 9px}
+.suggest:empty,.elapsed:empty{display:none}
+.suggest button{font:13px monospace;min-height:36px;padding:0 10px}
+.suggest .choiceNow{color:#c2f98c;background:#293e34;outline:1px solid #679566;outline-offset:-1px}
+.elapsed{display:block;padding:8px 15px 10px;font:12px/1.4 monospace;color:#acc0d5;border-top:1px solid #2a343e}
+#shelf{border-radius:16px;margin:auto;width:min(94vw,470px);max-height:80dvh;height:auto;border:1px solid var(--line)}
+#shelf .row{justify-content:space-between}
+#libraryList button{display:block;width:100%;text-align:left;padding:12px;margin:6px 0}
+#libraryList small{display:block;margin-top:5px}
+footer{z-index:4}
+@media print{.suggest,.editor,.editor textarea{display:none!important}}
+@media(forced-colors:active){.editor .paint{display:none}.editor textarea{color:CanvasText;-webkit-text-fill-color:CanvasText}}
+#filenamePanel{max-width:810px;margin:auto;padding:4px 16px 13px;overflow-wrap:anywhere}
+main{padding-top:0}
+#filenamePanel{display:grid;grid-template-columns:minmax(0,1fr) 40px;align-items:center;max-width:810px;margin:auto;padding:0 16px 4px}
+#filenamePanel input#title{font:500 14px/1.4 system-ui!important;letter-spacing:0;min-width:0;color:#dae1ec;text-overflow:ellipsis}
+#filenamePanel #saveIndicator{background:none;min-height:38px;color:var(--lime);padding:0;font-size:18px}
+#filenamePanel #saveIndicator[data-state="draft"],#filenamePanel #saveIndicator[data-state="pending"]{color:#ffce83}
+#filenamePanel #saveIndicator[data-state="error"],#filenamePanel #note[data-error="true"]{color:#ffada7}
+#filenamePanel #note{grid-column:1/-1;text-align:right;margin:0;padding:0 4px 6px;overflow-wrap:anywhere}
+#filenamePanel #note[hidden]{display:none!important}
+@media print{#saveIndicator,#filenamePanel #note{display:none}}
+</style><style>
+#keys{position:fixed;bottom:0;left:0;right:0;background:#141921;padding:6px;overflow:auto;z-index:6;gap:5px}
+#keys:not([hidden]){display:flex}#keys button{min-width:42px;flex-shrink:0;font:16px monospace;color:#c2f98c}
+/* PocketLab dialogs */
+dialog{color-scheme:dark}
+dialog::backdrop,#pairBox::backdrop{background:#03070dba;backdrop-filter:blur(4px)}
+dialog dialog::backdrop{backdrop-filter:none}
+dialog :focus-visible,#panel button:focus-visible{outline:2px solid #b5ed85;outline-offset:2px}
+dialog button,#panel button{font-weight:550}
+#panel{background:#191f29;border:1px solid #384251;border-radius:16px;padding:6px;box-shadow:0 15px 50px #0007;max-width:calc(100vw - 12px)}
+#panel button{min-height:39px;border-radius:9px;font-size:14px}
+#panel hr{margin:5px 8px;border-color:#303844}
+#panel button[data-risk]{color:#ffb3a8}
+#ask,#pairBox,#shelf{margin:auto;padding:24px;width:min(438px,calc(100vw - 32px));max-width:none;max-height:90vh;max-height:90dvh;height:fit-content;border-radius:22px;background:#191f28;border:1px solid #394250;box-shadow:0 24px 95px #0009;overscroll-behavior:contain;scrollbar-width:thin;color:#f2f5fa}
+#shelf{width:min(510px,calc(100vw - 32px))}
+#pairBox{width:min(454px,calc(100vw - 32px))}
+#ask[open],#pairBox[open],#shelf[open]{animation:lift .16s ease-out}
+@keyframes lift{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){#ask[open],#pairBox[open],#shelf[open]{animation:none}}
+.dhead{display:flex;align-items:center;gap:12px}
+.dhead h2{font:650 20px/1.25 system-ui;letter-spacing:-.5px;margin:0;flex:1}
+.dhead svg,.dhead .glyph{flex:none;width:40px;height:40px;padding:9px;color:var(--lime);background:#2b3d32;border-radius:13px;box-sizing:border-box}
+.dhead .x{margin-left:auto;border-radius:50%;min-height:40px;width:40px;font:24px/1 system-ui;color:#bdc8d6;background:#252d39;flex:none;padding:0}
+#ask p,#pairBox p,#libraryList{font:400 14px/1.55 system-ui;color:#bfc9d7;margin:16px 0 0}
+#ask[data-risk] .glyph{background:#442c30;color:#ffb0a4}
+#ask input,#pairBox select{padding:11px 13px;color:#f5f7fa;background:#11171f;border-radius:11px;border:1px solid #414c5f;font:500 16px system-ui;min-width:0;min-height:46px;width:100%;box-sizing:border-box}
+#ask input{margin-top:6px}
+#ask label,#pairBox label{display:block;font-weight:550;font-size:13px;margin:18px 0 6px;color:#d5dfec}
+#ask [hidden],#pairBox [hidden],#pairBox #qr:not([src]){display:none!important}
+#ask .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:23px}
+#ask .actions button,#newQR{padding:0 18px;min-height:45px;font-size:14px;font-weight:620}
+#ask .actions button{min-width:90px}
+#askOK,#pairBox #newQR{background:var(--lime);color:#142012}
+#ask[data-risk] #askOK{background:#ffa99c;color:#361514}
+#pairBox .pick{display:grid;grid-template-columns:1fr auto;gap:10px}
+#pairBox #linkState{margin-top:14px;display:flex;align-items:center;gap:9px;color:#bac8db;font-size:13px}
+#linkState:before{content:"";border-radius:50%;width:7px;height:7px;background:currentColor;flex:none}
+#pairBox #linkState[data-state=live]{color:var(--lime)}
+#pairBox #linkState[data-state=error]{color:#ffb1a3}
+#pairBox #qr{width:min(100%,264px);height:auto;image-rendering:pixelated;background:white;border-radius:14px;margin:16px auto 0}
+#pairBox #qr:not([hidden]){display:block}
+#pairBox .privacy{font-size:13px;border-top:1px solid #323d4c;padding-top:14px;color:#acb9cb}
+#revoke{margin-top:12px;background:#33252c;color:#ffb7aa;width:100%;font-size:14px}
+#libraryList button{padding:14px 16px;font-size:15px;background:#232c38;min-height:62px}
+#libraryList small{font-size:12px;color:#aebccd;font-weight:400}
+#drawer{background:#171d26;padding:18px;border-right:1px solid #374150;box-shadow:8px 0 45px #0006}
+#drawerTabs{margin-top:14px;background:#10151c;padding:4px;border:0;border-radius:13px}
+#drawerTabs button{min-height:38px;border-radius:10px;font-size:13px}
+#notice:empty{display:none}
+#drawerTabs+*+div,#pane1,#pane2,#pane3{margin-top:15px}
+#drawer input{max-width:100%}
+@media(max-width:540px){
+ #ask,#pairBox,#shelf{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:100%;max-height:94vh;max-height:94dvh;border-radius:23px 23px 0 0;padding:19px 18px calc(20px + env(safe-area-inset-bottom));border-bottom:none}
+ #ask .actions button{flex:1;min-width:0;padding:0 9px;min-height:48px}
+ .dhead h2{font-size:19px}.dhead .x{width:44px;min-height:44px}
+ #panel button{min-height:45px}
+ #drawer{padding:14px 12px calc(18px + env(safe-area-inset-bottom))}
+ #drawerTabs button{min-height:44px}
+}
+@media(max-width:380px){#pairBox .pick{grid-template-columns:1fr}#drawerTabs button{font-size:12px;padding:0 2px}}
+</style></head>
+<body><header><button id="tools" aria-label="Open sidebar" title="Open workspace" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="#c2f98c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l10 9L5 27M19 26h12"/></svg></button><b>PocketLab</b><button id="mode" title="Change runtime" aria-haspopup="dialog"><span id="deviceName">CPU</span><span id="status" role="status">Connecting</span></button></header>
+<div id="filenamePanel"><input id="title" aria-label="Notebook name" maxlength="90"><button id="saveIndicator" type="button" aria-label="Save status" aria-controls="note" aria-expanded="false">…</button><small id="note" role="status" hidden></small></div>
+
+<nav aria-label="Notebook menus"><button>File</button><button>Edit</button><button>View</button><button>Insert</button><button>Runtime</button><div id="panel" hidden></div></nav>
+<main><div id="msg" role="alert"></div><div id="cells"></div></main>
+<footer><button id="add">+ Cell</button><button id="open">Open</button><button id="save">Export</button><button id="all">▶ Run all</button></footer>
+<input hidden type="file" id="file" accept=".ipynb,.py"><dialog id="ask" aria-labelledby="askTitle" aria-describedby="askText"><form id="askForm"><div class="dhead"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path id="askIcon"/></svg><h2 id="askTitle"></h2><button type="button" class="x" aria-label="Close" id="askClose">×</button></div><p id="askText"></p><label id="askInput" hidden><span id="askLabel"></span><input id="askField" autocomplete="off" spellcheck="false" autocapitalize="off"></label><div class="actions"><button type="button" id="askCancel">Cancel</button><button type="submit" id="askOK">Continue</button></div></form></dialog>
+<dialog id="shelf" aria-label="Saved notebooks"><div class="dhead"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v18H4Z M8 3v18 M12 8h4"/></svg><h2 id="closeBooksTitle">Saved on PC</h2><button type="button" class="x" aria-label="Close" id="closeBooks">×</button></div><div id="libraryList"></div></dialog><dialog id="drawer" aria-label="Notebook tools">
+<div class="dhead"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3Z M9 4v16 M3 9h6"/></svg><h2 id="drawerCloseTitle">Workspace</h2><button type="button" class="x" aria-label="Close" id="drawerClose">×</button></div>
+<div id="drawerTabs"><button>Files</button><button>Variables</button><button>Search</button><button>Runtime</button></div>
+<p id="notice" role="status"></p>
+<div id="pane0"><div class="row"><button id="up">↑</button><button id="upload">Upload</button><button id="mkdir">+ Folder</button><button id="refresh">↻</button></div>
+<input type="file" id="pick" multiple hidden><p id="path"></p><input id="filter" placeholder="Filter this folder" aria-label="Filter files"><div id="listing"></div></div>
+<div id="pane1"><p>Variables from the last completed cell</p><input id="varQuery" placeholder="Filter by name or type" aria-label="Filter variables"><div id="vars"></div></div>
+<div id="pane2"><p>Search notebook source and text outputs</p><input id="find" placeholder="Find in notebook" aria-label="Find in notebook"><div id="matches"></div></div>
+<div id="pane3"><h3>Python environment</h3>
+<button class="choice" id="cpu">CPU · Python</button><button class="choice" id="gpu">GPU · PyTorch DirectML</button>
+<p id="details"></p><small>Switching clears variables. Existing cell outputs stay visible until rerun. Use device for PyTorch tensors and models.</small>
+
+<h3>PC resources</h3><div id="metrics"></div><small id="peaks" style="color:#c2f98c"></small><small id="sampleStatus" style="margin-block:8px;overflow-wrap:anywhere">Checking counters…</small><small>RAM and CPU refresh about once a second. Windows GPU counters can take several seconds. Short jobs may finish between samples.</small></div></dialog><dialog id="pairBox" aria-labelledby="endPairTitle"><div class="dhead"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z M11 18h2"/></svg><h2 id="endPairTitle">Connect a phone</h2><button type="button" class="x" aria-label="Close" id="endPair">×</button></div>
+<p>Use the same private Wi-Fi on both devices. In PocketLab on your phone, tap <strong>Scan QR code</strong>.</p>
+<label for="localIP">PC address</label><div class="pick"><select id="localIP" aria-label="PC network address"></select><button id="newQR" disabled>Show QR code</button></div>
+<p id="linkState" role="status">Checking connection…</p><img hidden id="qr" alt="Single-use pairing code">
+<p class="privacy">Keep the code private. Anyone who scans it can run Python and access your files. Pairing a new phone replaces the current one.</p>
+<button id="revoke" hidden>Forget phone and stop Wi-Fi</button></dialog>
+<div id="keys" hidden></div><script src="/ui.js"></script></body></html>
