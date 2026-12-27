@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101319"><meta name="key" content="@TOKEN@"><title>PocketLab 0.6.5</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101319"><meta name="key" content="@TOKEN@"><title>PocketLab 0.7.1</title>
 <style>
 *{box-sizing:border-box}body{background:#101319;color:#edf0f5;margin:0;font:15px system-ui;--lime:#c2f98c;--line:#303641}
 header,footer,.row{display:flex;align-items:center;gap:8px}header,main,footer{max-width:810px;margin:auto;padding:16px}header{padding-top:22px}b{font-size:19px;letter-spacing:-.8px}
@@ -139,30 +139,162 @@ dialog button,#panel button{font-weight:550}
  #drawerTabs button{min-height:44px}
 }
 @media(max-width:380px){#pairBox .pick{grid-template-columns:1fr}#drawerTabs button{font-size:12px;padding:0 2px}}
-</style></head>
-<body><header><button id="tools" aria-label="Open sidebar" title="Open workspace" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="#c2f98c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l10 9L5 27M19 26h12"/></svg></button><b>PocketLab</b><button id="mode" title="Change runtime" aria-haspopup="dialog"><span id="deviceName">CPU</span><span id="status" role="status">Connecting</span></button></header>
-<div id="filenamePanel"><input id="title" aria-label="Notebook name" maxlength="90"><button id="saveIndicator" type="button" aria-label="Save status" aria-controls="note" aria-expanded="false">…</button><small id="note" role="status" hidden></small></div>
+</style><style>/*@STUDIO@*/</style></head>
+<body><header><button id="tools" aria-label="Open sidebar" title="Open workspace" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="#c2f98c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l10 9L5 27M19 26h12"/></svg></button><b>PocketLab</b><span class="grow"></span><button id="linkPhone" class="pcOnly"><i data-icon="phone"></i><span>Pair phone</span></button><button id="quickAI" aria-label="Assistant"><i data-icon="spark"></i><span>Assistant</span></button><button id="mode" title="Change runtime" aria-haspopup="dialog"><span id="deviceName">CPU</span><span id="status" role="status">Connecting</span></button></header>
+<div id="filenamePanel"><i data-icon="book"></i><input id="title" aria-label="Notebook name" maxlength="90"><button id="saveIndicator" type="button" aria-label="Save status" aria-controls="note" aria-expanded="false">…</button><small id="note" role="status" hidden></small></div>
 
 <nav aria-label="Notebook menus"><button>File</button><button>Edit</button><button>View</button><button>Insert</button><button>Runtime</button><div id="panel" hidden></div></nav>
+<div id="rail"><button title="Workspace files" aria-label="Workspace files" data-pane="0"><i data-icon="files"></i></button><button title="Variables" aria-label="Variables" data-pane="1"><i data-icon="vars"></i></button><button title="Search notebook" aria-label="Search notebook" data-pane="2"><i data-icon="search"></i></button><button id="railProjects" class="pcOnly" title="Projects" aria-label="Projects"><i data-icon="box"></i></button></div>
 <main><div id="msg" role="alert"></div><div id="cells"></div></main>
-<footer><button id="add">+ Cell</button><button id="open">Open</button><button id="save">Export</button><button id="all">▶ Run all</button></footer>
+<footer><button id="add"><i data-icon="plus"></i>Code</button><button id="addText"><i data-icon="plus"></i>Text</button><span class="grow"></span><button id="open"><i data-icon="files"></i>Open</button><button id="save"><i data-icon="down"></i>Export</button><button id="all"><i data-icon="run"></i>Run all</button></footer>
 <input hidden type="file" id="file" accept=".ipynb,.py"><dialog id="ask" aria-labelledby="askTitle" aria-describedby="askText"><form id="askForm"><div class="dhead"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path id="askIcon"/></svg><h2 id="askTitle"></h2><button type="button" class="x" aria-label="Close" id="askClose">×</button></div><p id="askText"></p><label id="askInput" hidden><span id="askLabel"></span><input id="askField" autocomplete="off" spellcheck="false" autocapitalize="off"></label><div class="actions"><button type="button" id="askCancel">Cancel</button><button type="submit" id="askOK">Continue</button></div></form></dialog>
 <dialog id="shelf" aria-label="Saved notebooks"><div class="dhead"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v18H4Z M8 3v18 M12 8h4"/></svg><h2 id="closeBooksTitle">Saved on PC</h2><button type="button" class="x" aria-label="Close" id="closeBooks">×</button></div><div id="libraryList"></div></dialog><dialog id="drawer" aria-label="Notebook tools">
 <div class="dhead"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3Z M9 4v16 M3 9h6"/></svg><h2 id="drawerCloseTitle">Workspace</h2><button type="button" class="x" aria-label="Close" id="drawerClose">×</button></div>
-<div id="drawerTabs"><button>Files</button><button>Variables</button><button>Search</button><button>Runtime</button></div>
+<div id="drawerTabs"><button>Files</button><button>Variables</button><button>Search</button></div>
 <p id="notice" role="status"></p>
 <div id="pane0"><div class="row"><button id="up">↑</button><button id="upload">Upload</button><button id="mkdir">+ Folder</button><button id="refresh">↻</button></div>
 <input type="file" id="pick" multiple hidden><p id="path"></p><input id="filter" placeholder="Filter this folder" aria-label="Filter files"><div id="listing"></div></div>
 <div id="pane1"><p>Variables from the last completed cell</p><input id="varQuery" placeholder="Filter by name or type" aria-label="Filter variables"><div id="vars"></div></div>
 <div id="pane2"><p>Search notebook source and text outputs</p><input id="find" placeholder="Find in notebook" aria-label="Find in notebook"><div id="matches"></div></div>
-<div id="pane3"><h3>Python environment</h3>
-<button class="choice" id="cpu">CPU · Python</button><button class="choice" id="gpu">GPU · PyTorch DirectML</button>
-<p id="details"></p><small>Switching clears variables. Existing cell outputs stay visible until rerun. Use device for PyTorch tensors and models.</small>
-
-<h3>PC resources</h3><div id="metrics"></div><small id="peaks" style="color:#c2f98c"></small><small id="sampleStatus" style="margin-block:8px;overflow-wrap:anywhere">Checking counters…</small><small>RAM and CPU refresh about once a second. Windows GPU counters can take several seconds. Short jobs may finish between samples.</small></div></dialog><dialog id="pairBox" aria-labelledby="endPairTitle"><div class="dhead"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z M11 18h2"/></svg><h2 id="endPairTitle">Connect a phone</h2><button type="button" class="x" aria-label="Close" id="endPair">×</button></div>
+</dialog><dialog id="pairBox" aria-labelledby="endPairTitle"><div class="dhead"><svg aria-hidden="true" class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z M11 18h2"/></svg><h2 id="endPairTitle">Connect a phone</h2><button type="button" class="x" aria-label="Close" id="endPair">×</button></div>
 <p>Use the same private Wi-Fi on both devices. In PocketLab on your phone, tap <strong>Scan QR code</strong>.</p>
 <label for="localIP">PC address</label><div class="pick"><select id="localIP" aria-label="PC network address"></select><button id="newQR" disabled>Show QR code</button></div>
 <p id="linkState" role="status">Checking connection…</p><img hidden id="qr" alt="Single-use pairing code">
 <p class="privacy">Keep the code private. Anyone who scans it can run Python and access your files. Pairing a new phone replaces the current one.</p>
 <button id="revoke" hidden>Forget phone and stop Wi-Fi</button></dialog>
+<dialog id="dock" aria-label="Workspace panels">
+<div class="docknav"><button data-panel="runtime" aria-pressed="true">Runtime</button><button data-panel="assistant">Assistant</button><button class="pcOnly" data-panel="projects">Projects</button><button id="dockClose" aria-label="Close panel">×</button></div>
+<div id="runtimeTab" class="sheet">
+<div class="eyebrow">Python runtime</div>
+<div id="runtimeList">
+<button id="cpu" class="runtimeOption"><i data-icon="cpu"></i><span>CPU<small>Python</small></span><em></em></button>
+<button id="cuda" class="runtimeOption"><i data-icon="chip"></i><span>NVIDIA CUDA<small>PyTorch</small></span><em></em></button>
+<button id="gpu" class="runtimeOption"><i data-icon="chip"></i><span>DirectML<small>AMD · Intel · NVIDIA</small></span><em></em></button>
+<button hidden id="project" class="runtimeOption"><i data-icon="box"></i><span>Project<small>Isolated environment</small></span><em></em></button>
+<button hidden id="container" class="runtimeOption"><i data-icon="box"></i><span>Container<small>Docker or Podman</small></span><em></em></button>
+</div>
+<div id="details"></div><p id="switchMessage" class="feedback" role="status"></p>
+<div class="bar"><button id="deviceTest" class="lineButton"><i data-icon="code"></i>Insert device test</button><button id="restart" title="Restart Python" aria-label="Restart Python"><i data-icon="reset"></i></button></div>
+<hr><div class="bar"><div class="eyebrow">System usage</div><small id="sampleStatus"></small></div>
+<div id="metrics"></div><small id="peaks"></small>
+</div>
+<div id="assistantTab" class="sheet" hidden>
+  <div class="chatTools">
+    <div class="switchView" aria-label="Assistant views">
+      <button data-view="chat" aria-pressed="true"><i data-icon="chat"></i>Chat</button>
+      <button data-view="models" aria-pressed="false"><i data-icon="box"></i>Models</button>
+    </div>
+    <div class="grow"></div>
+    <button id="clearAI" class="aiIcon" title="New chat" aria-label="New chat"><i data-icon="write"></i></button>
+    <button data-view="settings" class="aiIcon" aria-pressed="false" title="Assistant settings" aria-label="Assistant settings"><i data-icon="tune"></i></button>
+    <button id="expandAI" class="aiIcon" title="Expand chat" aria-label="Expand chat" aria-pressed="false"><i data-icon="expand"></i><i data-icon="shrink" hidden></i></button>
+  </div>
+  <div class="serviceRow">
+    <div class="modelLine">
+      <span class="dot" id="connection" data-state="checking" title="Checking service"></span>
+      <select id="model" aria-label="Active model" disabled><option value="">Checking models…</option></select>
+      <div id="modelState" role="status">Connecting to Ollama</div>
+    </div>
+    <button id="reloadModels" class="aiIcon" title="Refresh connection and models" aria-label="Refresh models"><i data-icon="reset"></i></button>
+  </div>
+  <div id="chatPage" class="chatPage">
+    <div id="chatScroll" tabindex="0" aria-label="Chat messages">
+      <div id="aiWelcome">
+        <div class="aiArtwork" aria-hidden="true">
+          <svg viewBox="0 0 116 84" width="116" height="84" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 62c7-20 15-28 30-31 18-4 38 1 46 15" stroke="#526375" stroke-width="1.2" stroke-dasharray="2 6"/>
+            <path d="M27 71h62" stroke="#455160" stroke-width="1.4"/>
+            <g stroke="#c2affc" stroke-width="2.6">
+              <path d="M40 71l3-20c-7-4-8-14-3-21-2-6-3-14 0-21 6 2 11 8 14 15 3-1 6-1 10 0 2-7 8-13 14-15 2 7 1 15-2 22 5 8 2 16-4 20l3 20" fill="#252437"/>
+              <path d="M44 59c8 6 19 7 28 0M45 54c8 5 18 5 26 0" stroke="#9883df"/>
+              <path d="M44 18l4 8m25-8-4 8" stroke-width="2"/>
+            </g>
+            <ellipse cx="58.5" cy="44" rx="10" ry="8" fill="#c9b8ff"/>
+            <path d="M56 42l2.5 2L61 42m-2.5 2v2" stroke="#27223f" stroke-width="2"/>
+            <path d="M47 35v2m23-2v2" stroke="#efeaff" stroke-width="4"/>
+            <path d="M22 22l1.8 5.2L29 29l-5.2 1.8L22 36l-1.8-5.2L15 29l5.2-1.8z" stroke="#c0f59f" stroke-width="1.7"/>
+            <path d="M90 17h6m-3-3v6m-4 38h8m-4-4v8" stroke="#bcabf9" stroke-width="2"/>
+          </svg>
+        </div>
+        <h2 id="helloAI">What are you working on?</h2>
+        <p id="hintAI"></p>
+        <button id="fixConnection" class="lineButton" hidden>Retry connection</button>
+        <div id="starters">
+          <button data-scope="cell" data-prompt="Explain the selected cell in a few sentences." class="quick"><i data-icon="code"></i>Explain this cell<i data-icon="diagonal"></i></button>
+          <button data-scope="error" data-prompt="Diagnose the error using the cell and its output. Show a corrected Python cell." class="quick"><i data-icon="bug"></i>Debug with output<i data-icon="diagonal"></i></button>
+          <button data-scope="cell" data-prompt="Suggest a faster version of this cell. Explain the trade-offs." class="quick"><i data-icon="speed"></i>Optimize code<i data-icon="diagonal"></i></button>
+        </div>
+      </div>
+      <div id="conversation" role="log" aria-label="Conversation" aria-live="off"></div>
+    </div>
+    <button id="jumpBottom" hidden aria-label="Jump to latest reply">↓ Latest</button>
+    <div id="compose">
+      <details id="contextPreview" hidden>
+        <summary id="contextSize"></summary><pre id="contextText"></pre>
+      </details>
+      <div id="promptBox">
+        <textarea id="promptAI" rows="2" placeholder="Ask a question or write Python…" aria-label="Question" maxlength="8000"></textarea>
+        <div class="bar">
+          <div class="attach"><i data-icon="clip"></i><select id="context" aria-label="Notebook context">
+            <option value="none">No context</option><option value="cell">Selected cell</option>
+            <option value="error">Cell + output</option><option value="all">Notebook code</option>
+          </select></div>
+          <button id="sendAI" class="primary" title="Send" aria-label="Send message" disabled><i data-icon="up"></i></button>
+          <button hidden id="stopAI" aria-label="Stop generating"><i data-icon="stop"></i>Stop</button>
+        </div>
+      </div>
+      <small id="contextHint">Only your question and recent chat are sent.</small>
+    </div>
+  </div>
+  <div id="modelsPage" class="aiPage" hidden>
+    <div id="modelTools" class="pcOnly">
+      <h2>Download a model</h2>
+      <label for="newModel">Enter an Ollama model name and tag.</label>
+      <div class="bar"><input id="newModel" placeholder="qwen2.5-coder:0.5b" spellcheck="false" autocapitalize="off" maxlength="150"><button id="pullModel" class="primary"><i data-icon="down"></i>Pull</button></div>
+      <small id="suggestModel">Try <button id="fillModel">qwen2.5-coder:0.5b</button></small>
+      <div id="downloadState" hidden>
+        <progress id="aiProgress" aria-label="Model download"></progress>
+        <div class="bar"><small id="pullLabel" role="status"></small><button id="stopDownload">Stop</button></div>
+      </div>
+    </div>
+    <div class="bar"><h2 id="inventoryTitle">Local models</h2><span id="modelCount"></span></div>
+    <input id="filterModels" type="search" placeholder="Search installed models" aria-label="Search installed models" spellcheck="false" hidden>
+    <p id="modelsEmpty" hidden></p><div id="modelList"></div>
+    <p id="modelFoot"></p>
+  </div>
+  <div id="settingsPage" class="aiPage" hidden>
+    <h2>Assistant settings</h2>
+    <label for="provider">Local service</label>
+    <select id="provider"><option value="ollama">Ollama</option><option value="trt">TensorRT-LLM</option><option value="nim">NVIDIA NIM</option></select>
+    <small id="endpoint"></small>
+    <div id="generationOptions">
+      <div class="bar"><label for="temperature">Temperature</label><output id="tempValue" for="temperature">0.2</output></div>
+      <input id="temperature" type="range" min="0" max="1.5" step="0.1" value="0.2">
+      <div class="bar"><small>Focused</small><small>Creative</small></div>
+      <label for="maxTokens">Reply limit</label>
+      <select id="maxTokens"><option value="256">256 tokens</option><option value="512">512 tokens</option><option value="1024" selected>1,024 tokens</option><option value="2048">2,048 tokens</option><option value="4096">4,096 tokens</option></select>
+      <label for="keepAlive">Keep model loaded after a reply</label>
+      <select id="keepAlive"><option value="0">Unload immediately</option><option value="2m" selected>2 minutes</option><option value="5m">5 minutes</option><option value="15m">15 minutes</option><option value="30m">30 minutes</option></select>
+      <small>Unload immediately to free memory for GPU notebooks.</small>
+      <button id="restoreAI" class="lineButton">Restore defaults</button>
+    </div>
+    <p>Settings and chats stay in this tab until you reload it. Switching notebooks clears the chat. Use New chat to clear it sooner.</p>
+    <button id="backToChat" class="lineButton">Back to chat</button>
+  </div>
+  <div id="aiFeedback" role="status" hidden></div>
+</div>
+<div id="projectsTab" class="sheet" hidden>
+<div class="eyebrow">NVIDIA AI Workbench</div>
+<h2>Import notebooks</h2>
+<p>Select a project ZIP containing <code>.project/spec.yaml</code>. Review packages, notebooks and scripts before saving a copy.</p>
+<button id="chooseArchive" class="lineButton"><i data-icon="box"></i> Review project ZIP</button><input id="archive" type="file" accept=".zip" hidden>
+<p id="reviewError" class="feedback" role="status"></p><div id="review"></div>
+<hr><div class="eyebrow">Environment</div>
+<h2>Save package versions</h2>
+<p>Export the selected Python runtime’s package versions and platform details. Restore a separate environment with <code>Project.bat restore</code>.</p>
+<button id="saveLock" class="lineButton"><i data-icon="down"></i>Export environment lock</button>
+<p id="lockFeedback" class="feedback" role="status"></p>
+<details><summary>Containers and SSH</summary><p>Use <code>Project.bat container docker IMAGE</code> or choose <code>podman</code> to register a local Python image. Open <code>Remote.bat</code> for a workstation tunnel. See the Windows guide for prerequisites.</p></details>
+</div>
+</dialog>
 <div id="keys" hidden></div><script src="/ui.js"></script></body></html>

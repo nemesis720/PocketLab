@@ -7,7 +7,11 @@ import psutil
 PORT = 8766
 private = [ipaddress.ip_network(n) for n in ('192.168.0.0/16','10.0.0.0/8','172.16.0.0/12')]
 def addresses():
-    return sorted({a.address for group in psutil.net_if_addrs().values() for a in group
+    try:
+        groups=psutil.net_if_addrs().values()
+    except OSError:
+        return []
+    return sorted({a.address for group in groups for a in group
                    if a.family == socket.AF_INET and any(ipaddress.ip_address(a.address) in n for n in private)},
                   key=lambda ip: not ip.startswith('192.168.'))
 

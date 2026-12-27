@@ -1,4 +1,4 @@
-PocketLab for Windows x64 | Desktop 0.6.5
+PocketLab for Windows x64 | Desktop 0.7.1
 
 Run this installer again to update, repair or uninstall PocketLab.
 Update applies the bundled version and checks your runtimes.
@@ -15,11 +15,21 @@ This installation has its own workspace. Open an existing .ipynb file
 using File > Open, then save a copy to the PC. The original folder stays
 where it was. Copy supporting datasets to the new workspace as needed.
 
-The setup checks PyPI, the PyTorch CPU index and the OpenML service.
+Initial setup needs PyPI and the PyTorch wheel index.
 uv finds or downloads Python 3.11 and prepares separate environments for
-the server, CPU and DirectML. Both notebook runtimes include OpenML,
+the server, CPU and optional CUDA / DirectML. Managed notebook runtimes include OpenML,
 NumPy, pandas, Matplotlib, SciPy, scikit-learn, PyTorch and torchvision.
-No account, API key, notebook or dataset is included.
+No account, API key or dataset is required for local notebook execution.
+
+Choose Runtime > Change runtime type or click the device status.
+Select CUDA to check a compatible NVIDIA GPU. Verify-RTX.bat writes a
+shareable hardware test to workspace after a successful calculation.
+Install Ollama separately. To enforce local-only AI, exit its tray app
+and use Start > PocketLab > Launch Local AI. Open Assistant > Models to
+download or select a model. A download needs internet access.
+Use the sliders in Assistant to adjust reply length and memory retention.
+The existing Android 0.4.0 companion loads the new UI from the PC.
+See Windows-Guide.md for project, SSH and container commands.
 
 Example cell to fetch the public Iris data when you choose to run it
 

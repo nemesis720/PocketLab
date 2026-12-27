@@ -150,7 +150,7 @@ class MainActivity : Activity() {
         }
         line(">_  PocketLab",28f,green)
         message=line("Connecting to your PC…",17f,Color.WHITE)
-        line("On the same Wi-Fi, open Runtime → Pair phone → Show QR code on your PC. Only scan a code from your own PC.",15f,Color.rgb(182,194,209))
+        line("On your PC, choose Runtime → Pair phone → Show QR code. Use the same private Wi-Fi. Scan only your own PC’s code. Your phone will be able to run Python on that PC.",15f,Color.rgb(182,194,209))
         scanButton=Button(this).apply {
             text="Scan QR code"
             isAllCaps=false
@@ -191,7 +191,8 @@ class MainActivity : Activity() {
             javaScriptEnabled=true
             domStorageEnabled=true
             allowFileAccess=false
-            allowContentAccess=true
+            allowContentAccess=false
+            mixedContentMode=WebSettings.MIXED_CONTENT_NEVER_ALLOW
             setSupportMultipleWindows(false)
             cacheMode=WebSettings.LOAD_NO_CACHE
         }

@@ -30,10 +30,10 @@ pause
 exit /b 1
 
 :install
-if not exist "%~dp0PocketLab-Update-0.3.0.apk" (
+if not exist "%~dp0PocketLab-Update-0.4.0.apk" (
     echo The APK must be beside Install-USB.bat.
     exit /b 1
 )
-"%ADB%" -d install -r "%~dp0PocketLab-Update-0.3.0.apk"
+"%ADB%" -d install -r "%~dp0PocketLab-Update-0.4.0.apk"
 if errorlevel 1 exit /b 1
 exit /b 0

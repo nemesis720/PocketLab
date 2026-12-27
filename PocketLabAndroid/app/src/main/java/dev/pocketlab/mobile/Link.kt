@@ -97,13 +97,27 @@ class Transport(val link:Link,val prefix:ByteArray){
     class Payload(val path:String,val file:String):ByteArrayOutputStream()
     private val bodies=ConcurrentHashMap<String,Payload>()
     @JavascriptInterface fun begin(path:String,file:String):String{
-        if(!path.matches(Regex("/[a-z-]+")) || path in listOf("/pair","/wireless") || bodies.size>12)return ""
+        if(path !in setOf("/info","/status","/switch","/run","/reconnect","/reset","/disconnect",
+            "/resources","/files","/folder","/download","/upload","/pdf","/books","/book","/save-book",
+            "/ai-models","/ai-start","/ai-status","/ai-cancel","/ai-unload","/runtime-check")
+            || bodies.size>=12 || file.length>4096)return ""
         val id=UUID.randomUUID().toString()
         bodies[id]=Payload(path,file)
         return id
     }
-    @JavascriptInterface fun text(id:String,s:String){bodies[id]?.write(s.toByteArray())}
-    @JavascriptInterface fun chunk(id:String,s:String){bodies[id]?.write(Base64.decode(s,Base64.DEFAULT))}
+    @JavascriptInterface fun text(id:String,s:String){
+        val payload=bodies[id]?:return
+        val bytes=s.toByteArray()
+        if(payload.size()+bytes.size>60_000_000){drop(id);return}
+        payload.write(bytes)
+    }
+    @JavascriptInterface fun chunk(id:String,s:String){
+        val payload=bodies[id]?:return
+        if(s.length>131072){drop(id);return}
+        val bytes=Base64.decode(s,Base64.DEFAULT)
+        if(payload.size()+bytes.size>32*1024*1024){drop(id);return}
+        payload.write(bytes)
+    }
     @JavascriptInterface fun drop(id:String){bodies.remove(id)}
     fun response(path:String):WebResourceResponse{
         try{

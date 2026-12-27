@@ -1,0 +1,36 @@
+{
+  "backend": "cpu",
+  "adapter": "CPU",
+  "device": "cpu",
+  "python": "3.11.18",
+  "system": "Linux",
+  "torch": "2.4.1+cpu",
+  "cuda": null,
+  "operation": "float32 matmul",
+  "result": [
+    [
+      7.0,
+      10.0
+    ],
+    [
+      15.0,
+      22.0
+    ]
+  ],
+  "passed": true,
+  "seed": 41,
+  "dimension": 512,
+  "warmups": 2,
+  "repetitions": 7,
+  "median_ms": 16.0633,
+  "samples_ms": [
+    16.0972,
+    15.7009,
+    15.9216,
+    16.1004,
+    27.9254,
+    16.0324,
+    16.0633
+  ],
+  "includes_readback": true
+}

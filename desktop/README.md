@@ -1,29 +1,18 @@
-# PocketLab desktop source and Windows installer 0.6.5
+# Windows build
 
-Run the installer again to update, repair or uninstall. Update checks existing runtimes first. Repair installs the bundled files and reinstalls the required packages. Uninstall removes managed environments including extra packages. It preserves settings, workspace and pairing. Revoke phone access before uninstalling if needed.
+For installation, optional services, troubleshooting and hardware checks see the [Windows guide](Windows-Guide.md).
 
-## Rebuild on Windows
+1. Extract the full source ZIP or use your Git working tree on Windows x64.
+2. Install [NSIS](https://nsis.sourceforge.io/Download) and double-click Build.bat. This release used NSIS 3.11. Windows PowerShell downloads uv 0.13.15 from PyPI when missing and verifies both the wheel and executable against the pinned SHA-256 values in Fetch-uv.bat.
+3. Build.bat produces PocketLab-Setup-0.7.1.exe. Code signing is separate. Do not run Start.bat in the source directory. The installer assembles the app under the user's profile and places Start.bat alongside app.py.
 
-1. Clone the repository or extract the entire ZIP to a writable folder.
-2. Install [NSIS](https://nsis.sourceforge.io/Download). This build used NSIS 3.11.
-3. Double-click Build.bat. It uses Windows PowerShell to download uv from PyPI on the first build and checks the SHA-256 of the download and executable. If you already have the matching uv.exe, place it beside Build.bat.
-4. Find PocketLab-Setup-0.6.5.exe beside setup.nsi. The generated installer is unsigned.
+## Source map
 
-Building does not require Python. Running the installer requires internet for Python and the libraries. Close the running PC app before installing a new build. The installer targets the same per-user folder as 0.6.1.
+- PocketLab/app.py handles local HTTP, session lifecycle, file transfers, PC saves and model requests. PocketLab/wireless.py controls the optional phone TLS listener.
+- PocketLab/index.html and ui.js contain the editor. The server embeds studio.css and assistant.css, then serves ui.js, studio.js and assistant.js as one script for the Android transport. The Assistant panel uses the same server routes on both devices.
+- PocketLab/worker.py runs one persistent Python process. verify.py checks the backend and benchmarks matrix multiplication. hardware.py queries nvidia-smi independently of PyTorch.
+- PocketLab/assistant.py supports Ollama and compatible local NVIDIA inference servers. PocketLab/projects.py handles Workbench archives, environment snapshots and opt-in containers.
+- prepare.py provisions the server plus separate CPU, DirectML and CUDA environments. The installer renames notebook.in to cpu.in. gpu.in and cuda.in are separate to avoid overwriting the working DirectML stack.
+- setup.nsi manages shortcuts and the per-user install, update, repair and uninstall flow. The Windows SDK is unnecessary to build the installer.
 
-## Where to edit
-
-- PocketLab/index.html and ui.js contain the editor, menus, runtime panel and mobile controls.
-- PocketLab/app.py handles the notebook server. wireless.py handles pairing and HTTPS.
-- PocketLab/worker.py runs Python cells. notebook_pdf.py exports notebooks.
-- PocketLab/runtimes.json sets default environments and the DirectML adapter. Setup keeps an existing config and looks for a Radeon 7600.
-- PocketLab/requirements.txt lists server packages. notebook.in is installed as cpu.in. gpu.in adds DirectML. Both use NumPy 1.26.4 and PyArrow 17.0.0. Other package ranges can resolve to newer versions during installation.
-- prepare.py creates and checks runtimes. setup.nsi packages the files, sets up shortcuts and defines uninstall behavior.
-- Start.bat is the launcher copied into the installed app folder. Use it there after setup.
-- ReadMe.txt is the installed user guide, including an OpenML example.
-
-## Installer dependency
-
-uv.exe is the Windows x64 package manager from the uv 0.13.15 wheel on PyPI. LICENSE-APACHE and LICENSE-MIT apply to uv. Its SHA-256 is 45c687af6312f73abf226c5ac9f5cb982511106ffd129e1116126db670feb607.
-
-No personal notebooks, paired-device keys, Python environments or Android signing keys are included.
+The uv Windows x64 executable has SHA-256 `45c687af6312f73abf226c5ac9f5cb982511106ffd129e1116126db670feb607`. LICENSE-APACHE and LICENSE-MIT in this directory are uv notices. The archive excludes binaries, user data, runtime folders, signing keys and private configuration.

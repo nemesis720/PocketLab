@@ -25,3 +25,9 @@ desktop/PocketLab-Setup*.exe
 *.crt
 **/local.properties
 **/title-backup-*/
+**/environments/
+**/runtimes.json.new
+**/.pocketlab-install
+**/RTX-check*.json
+**/.pytest_cache/
+**/build/

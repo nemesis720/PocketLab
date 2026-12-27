@@ -11,21 +11,21 @@ Var UpdateRadio
 Var RepairRadio
 Var RemoveRadio
 Name "PocketLab"
-OutFile "PocketLab-Setup-0.6.5.exe"
+OutFile "PocketLab-Setup-0.7.1.exe"
 InstallDir "$LOCALAPPDATA\Programs\PocketLab"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 BrandingText "PocketLab    /    Windows x64"
-VIProductVersion "0.6.5.0"
+VIProductVersion "0.7.1.0"
 VIAddVersionKey "ProductName" "PocketLab"
-VIAddVersionKey "FileDescription" "PocketLab Desktop with OpenML"
+VIAddVersionKey "FileDescription" "PocketLab Desktop"
 VIAddVersionKey "LegalCopyright" "PocketLab"
-VIAddVersionKey "FileVersion" "0.6.5.0"
-VIAddVersionKey "ProductVersion" "0.6.5"
+VIAddVersionKey "FileVersion" "0.7.1.0"
+VIAddVersionKey "ProductVersion" "0.7.1"
 !define MUI_ICON "PocketLab.ico"
 !define MUI_UNICON "PocketLab.ico"
 !define MUI_WELCOMEPAGE_TITLE "Set up PocketLab"
-!define MUI_WELCOMEPAGE_TEXT "Close any running PocketLab session first.$\r$\n$\r$\nSetup checks package sources and prepares Python 3.11, CPU and AMD DirectML runtimes, and OpenML. Your previous Downloads folder stays unchanged.$\r$\n$\r$\nConnect to the internet and allow several GB of free space. The first download can take several minutes.$\r$\n$\r$\nInstall location$\r$\n$INSTDIR"
+!define MUI_WELCOMEPAGE_TEXT "Close any running PocketLab session first.$\r$\n$\r$\nSetup checks package sources and prepares Python 3.11, CPU, OpenML and optional NVIDIA CUDA or DirectML runtimes. Your previous Downloads folder stays unchanged.$\r$\n$\r$\nConnect to the internet and allow several GB of free space. The first download can take several minutes.$\r$\n$\r$\nInstall location$\r$\n$INSTDIR"
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_FUNCTION Launch
 !define MUI_FINISHPAGE_RUN_TEXT "Open PocketLab"
@@ -38,7 +38,7 @@ Page custom Options ApplyOptions
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW ProgressTitle
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
-!define MUI_UNCONFIRMPAGE_TEXT_TOP "Close PocketLab first. Uninstall removes the app, shortcuts and its three Python environments, including extra packages. Your workspace, settings and phone pairing stay on this PC. To revoke pairing, use Runtime > Pair phone before uninstalling."
+!define MUI_UNCONFIRMPAGE_TEXT_TOP "Close PocketLab first. Uninstall removes the app, shortcuts and its managed Python environments, including extra packages. Your workspace, settings and phone pairing stay on this PC. To revoke pairing, use Runtime > Pair phone before uninstalling."
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
@@ -64,7 +64,7 @@ Function .onInit
   maintenance:
   StrCpy $Action "update"
   StrCmp $Previous "" unknown
-  ${VersionCompare} "$Previous" "0.6.5" $0
+  ${VersionCompare} "$Previous" "0.7.1" $0
   StrCmp $0 "1" newer
   ; Existing installs default to update, including a repeat run.
   Goto ready
@@ -84,7 +84,7 @@ FunctionEnd
 Function Options
   StrCmp $Action "install" 0 +2
   Abort
-  !insertmacro MUI_HEADER_TEXT "Manage PocketLab" "Installed version: $Previous    /    Setup version: 0.6.5"
+  !insertmacro MUI_HEADER_TEXT "Manage PocketLab" "Installed version: $Previous    /    Setup version: 0.7.1"
   nsDialogs::Create 1018
   Pop $0
   ${If} $0 == error
@@ -92,7 +92,7 @@ Function Options
   ${EndIf}
   ${NSD_CreateLabel} 0 0 100% 16u "Close PocketLab before continuing. Choose one option."
   Pop $0
-  ${NSD_CreateRadioButton} 0 18u 100% 12u "Update to 0.6.5"
+  ${NSD_CreateRadioButton} 0 18u 100% 12u "Update to 0.7.1"
   Pop $UpdateRadio
   ${NSD_CreateLabel} 12u 32u 94% 20u "Apply the files in this installer and reuse working Python environments."
   Pop $0
@@ -133,7 +133,7 @@ FunctionEnd
 
 Function ProgressTitle
   ${If} $Action == "update"
-    !insertmacro MUI_HEADER_TEXT "Updating PocketLab" "Applying version 0.6.5 and checking your runtimes."
+    !insertmacro MUI_HEADER_TEXT "Updating PocketLab" "Applying version 0.7.1 and checking your runtimes."
   ${ElseIf} $Action == "repair"
     !insertmacro MUI_HEADER_TEXT "Repairing PocketLab" "Restoring application files and packages."
   ${EndIf}
@@ -170,6 +170,14 @@ Section "PocketLab Desktop"
   FileWrite $0 "PocketLab per-user installer"
   FileClose $0
   File "PocketLab\app.py"
+  File "PocketLab\assistant.py"
+  File "PocketLab\assistant.css"
+  File "PocketLab\assistant.js"
+  File "PocketLab\hardware.py"
+  File "PocketLab\projects.py"
+  File "PocketLab\verify.py"
+  File "PocketLab\studio.js"
+  File "PocketLab\studio.css"
   File "PocketLab\wireless.py"
   File "PocketLab\worker.py"
   File "PocketLab\notebook_pdf.py"
@@ -189,11 +197,19 @@ Section "PocketLab Desktop"
   File "LICENSE-MIT"
   File "/oname=cpu.in" "notebook.in"
   File "gpu.in"
+  File "cuda.in"
+  File "Containerfile"
+  File ".dockerignore"
+  File "Project.bat"
+  File "Launch-Local-AI.bat"
+  File "Remote.bat"
+  File "Verify-RTX.bat"
+  File "Windows-Guide.md"
   CreateDirectory "$INSTDIR\workspace"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PocketLabDesktop" "DisplayName" "PocketLab Desktop"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PocketLabDesktop" "UninstallString" '"$INSTDIR\Uninstall.exe"'
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PocketLabDesktop" "DisplayVersion" "0.6.5"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PocketLabDesktop" "DisplayVersion" "0.7.1"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PocketLabDesktop" "DisplayIcon" "$INSTDIR\PocketLab.ico"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PocketLabDesktop" "InstallLocation" "$INSTDIR"
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\PocketLabDesktop" "NoModify" 1
@@ -220,7 +236,7 @@ Section "PocketLab Desktop"
   SetErrorLevel 1
   Abort
   libraries:
-  DetailPrint "PocketLab 0.6.5 - $Action"
+  DetailPrint "PocketLab 0.7.1 - $Action"
   nsExec::ExecToLog '"$INSTDIR\.venv\Scripts\python.exe" -I -u "$INSTDIR\prepare.py" "$Action"'
   Pop $0
   StrCmp $0 "0" shortcuts
@@ -233,6 +249,8 @@ Section "PocketLab Desktop"
   CreateDirectory "$SMPROGRAMS\PocketLab"
   CreateShortcut "$SMPROGRAMS\PocketLab\PocketLab.lnk" "$INSTDIR\Start.bat" "" "$INSTDIR\PocketLab.ico"
   CreateShortcut "$SMPROGRAMS\PocketLab\Workspace.lnk" "$INSTDIR\workspace"
+  CreateShortcut "$SMPROGRAMS\PocketLab\Verify RTX.lnk" "$INSTDIR\Verify-RTX.bat" "" "$INSTDIR\PocketLab.ico"
+  CreateShortcut "$SMPROGRAMS\PocketLab\Launch Local AI.lnk" "$INSTDIR\Launch-Local-AI.bat" "" "$INSTDIR\PocketLab.ico"
   CreateShortcut "$SMPROGRAMS\PocketLab\OpenML example.lnk" "$INSTDIR\ReadMe.txt"
 SectionEnd
 Section "Uninstall"
@@ -245,14 +263,33 @@ Section "Uninstall"
   Delete "$DESKTOP\PocketLab.lnk"
   Delete "$SMPROGRAMS\PocketLab\PocketLab.lnk"
   Delete "$SMPROGRAMS\PocketLab\Workspace.lnk"
+  Delete "$SMPROGRAMS\PocketLab\Verify RTX.lnk"
+  Delete "$SMPROGRAMS\PocketLab\Launch Local AI.lnk"
   Delete "$SMPROGRAMS\PocketLab\OpenML example.lnk"
   RMDir "$SMPROGRAMS\PocketLab"
   ClearErrors
+  RMDir /r "$INSTDIR\.venv-cuda"
   RMDir /r "$INSTDIR\.venv-cpu"
   RMDir /r "$INSTDIR\.venv-gpu"
   RMDir /r "$INSTDIR\.venv"
   RMDir /r "$INSTDIR\__pycache__"
   Delete "$INSTDIR\app.py"
+  Delete "$INSTDIR\assistant.py"
+  Delete "$INSTDIR\assistant.css"
+  Delete "$INSTDIR\assistant.js"
+  Delete "$INSTDIR\hardware.py"
+  Delete "$INSTDIR\projects.py"
+  Delete "$INSTDIR\verify.py"
+  Delete "$INSTDIR\studio.js"
+  Delete "$INSTDIR\studio.css"
+  Delete "$INSTDIR\cuda.in"
+  Delete "$INSTDIR\Containerfile"
+  Delete "$INSTDIR\.dockerignore"
+  Delete "$INSTDIR\Project.bat"
+  Delete "$INSTDIR\Launch-Local-AI.bat"
+  Delete "$INSTDIR\Remote.bat"
+  Delete "$INSTDIR\Verify-RTX.bat"
+  Delete "$INSTDIR\Windows-Guide.md"
   Delete "$INSTDIR\worker.py"
   Delete "$INSTDIR\wireless.py"
   Delete "$INSTDIR\notebook_pdf.py"
