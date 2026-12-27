@@ -36,9 +36,9 @@ Export the active runtime's package versions and restore them as a separate proj
 
 ## Mobile workspace
 
-<p align="center"><img src="docs/mobile-preview.png" width="320" alt="A paired mobile browser running another cell against the same Python signal"></p>
+<p align="center"><a href="docs/phone-demo.mp4"><img src="docs/phone-demo.png" width="320" alt="Play the phone demo: a DirectML device test on an AMD Radeon RX 7600, run from PocketLab on Android"></a></p>
 
-The mobile screenshot is from a browser test of a paired TLS session. The companion adds QR scanning, token storage, reconnection, coding keys and optional job notifications. The desktop update keeps the Android 0.4.0 transport. See the validation notes for the scope of hardware tests.
+**[Watch the phone demo](docs/phone-demo.mp4)** (3 min 42 s, no sound). On a Moto G45 5G, it shows a chat with a local model, a switch from CPU to DirectML and a device test on an AMD Radeon RX 7600. The model suggests CUDA code for this AMD card, so review generated code before running it. The companion adds QR scanning, token storage, reconnection, coding keys and optional job notifications. The desktop update keeps the Android 0.4.0 transport. See the validation notes for the scope of hardware tests.
 
 ## How it runs
 
