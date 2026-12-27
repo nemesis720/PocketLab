@@ -32,10 +32,10 @@ echo Building the update. Progress is recorded in PocketLab-build.log.
 call gradlew.bat --no-daemon --console=plain --stacktrace "-Dorg.gradle.java.home=%JAVA_HOME%" :app:assembleDebug >>"%LOG%" 2>&1
 if errorlevel 1 goto fail
 if not exist "app\build\outputs\apk\debug\app-debug.apk" goto fail
-copy /y "app\build\outputs\apk\debug\app-debug.apk" "PocketLab-Update-0.3.0.apk" >>"%LOG%" 2>&1
+copy /y "app\build\outputs\apk\debug\app-debug.apk" "PocketLab-Update-0.4.0.apk" >>"%LOG%" 2>&1
 if errorlevel 1 goto fail
-echo Ready. Transfer PocketLab-Update-0.3.0.apk to your phone.
-start "" explorer.exe /select,"%CD%\PocketLab-Update-0.3.0.apk"
+echo Ready. Transfer PocketLab-Update-0.4.0.apk to your phone.
+start "" explorer.exe /select,"%CD%\PocketLab-Update-0.4.0.apk"
 pause
 exit /b 0
 :check

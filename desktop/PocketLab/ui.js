@@ -1,10 +1,14 @@
 'use strict';
 const $=id=>document.getElementById(id), key='pocketlab-v1';
 const sample={title:'Signal lab',cells:[
-'import platform\nprint(platform.node())\nprint("Python", platform.python_version())',
-'import numpy as np\nimport matplotlib.pyplot as plt\nx = np.linspace(0, 10, 500)\ny = np.sin(4*x) * np.exp(-x/4)',
-'plt.style.use("dark_background")\nplt.figure(figsize=(6, 3))\nplt.plot(x, y, color="#bafa88")\nplt.fill_between(x, y, alpha=.2)\nplt.title("Damped oscillation")\nplt.show()'
+'import numpy as np\nimport matplotlib.pyplot as plt\n\nprint("Runtime:", device)',
+'# Model a damped oscillator\nt = np.linspace(0, 10, 500)\namplitude = np.exp(-t / 4)\nsignal = amplitude * np.cos(4 * t)',
+'plt.style.use("dark_background")\nfig, ax = plt.subplots(figsize=(8, 2.6), facecolor="#151a21")\nax.set_facecolor("#151a21")\nax.plot(t, signal, color="#bef58d", lw=2)\nax.fill_between(t, signal, alpha=.13, color="#bef58d")\nax.set(xlabel="Time (s)", ylabel="Amplitude")\nax.grid(alpha=.12)\nplt.show()'
 ].map(source=>({source,cell_type:'code'}))};
+const runtimeNames={cpu:'CPU',gpu:'DirectML',cuda:'CUDA',project:'Project',container:'Container'};
+let liveMode='cpu';
+const onPhone=document.querySelector('meta[name=key]').content==='phone'||navigator.userAgent.includes('PocketLabAndroid');
+document.body.classList.toggle('phone',onPhone);
 const keywords='False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case'.split(' ');
 const builtin='abs all any bool bytes callable chr complex dict dir enumerate eval exec filter float format frozenset getattr globals hasattr hash help hex id input int isinstance issubclass iter len list locals map max min next object open ord pow print property range repr reversed round set slice sorted str sum super tuple type vars zip Exception RuntimeError ValueError TypeError IndexError KeyError'.split(' ');
 const commonMembers={
@@ -14,7 +18,7 @@ const commonMembers={
  pd:'DataFrame Series concat read_csv read_excel read_json'
 };
 let members={}, knownNames=[];
-function paintCode(pre,source){
+function paintCode(pre,source,pad=true){
  const tokens=/#.*|(?:[rubf]{0,2})(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|\b(?:0x[\da-f_]+|\d[\d_]*(?:\.[\d_]*)?(?:e[+-]?\d+)?)\b|[A-Za-z_]\w*/gi;
  const part=document.createDocumentFragment();
  let start=0;
@@ -25,7 +29,7 @@ function paintCode(pre,source){
   const span=document.createElement('span');span.className=kind;span.textContent=t;part.append(span);
   start=m.index+t.length;
  }
- part.append(source.slice(start)+'\n');pre.replaceChildren(part);
+ part.append(source.slice(start)+(pad?'\n':''));pre.replaceChildren(part);
 }
 function editor(ta,c){
  const holder=document.createElement('div'),pre=document.createElement('pre'),bar=document.createElement('div');
@@ -131,31 +135,8 @@ async function showShelf(){
  }catch(err){box.textContent=err.message}
 }
 let sampling=false,peakCPU=null,peakGPU=null;
-function showUsage(data){
- const [used,total]=data.ram;
- if(!Number.isFinite(used)||!Number.isFinite(total)||total<=0)throw Error('No RAM reading from server');
- const rows=(Array.isArray(data.gpu)?data.gpu:data.gpu?[data.gpu]:[]).filter(g=>g&&typeof g==='object');
- $('metrics').replaceChildren();
- metric('System RAM',sizeText(used)+' / '+sizeText(total),100*used/total);
- if(Number.isFinite(data.cpu)){
-  if(busy&&!changing)peakCPU=Math.max(peakCPU||0,data.cpu);
-  metric('CPU load',data.cpu.toFixed(1)+'%',data.cpu)
- }
- rows.forEach((g,i)=>{
-  if(Number.isFinite(g.load)&&busy&&!changing)peakGPU=Math.max(peakGPU||0,g.load);
-  metric('GPU counter '+(i+1)+' · dedicated memory',
-         (Number.isFinite(g.used)?sizeText(g.used):'Memory unavailable')+' · '+
-         (Number.isFinite(g.load)?g.load.toFixed(1)+'% busiest engine':'Load unavailable'),g.load)
- });
- if(!rows.length)metric('GPU load','Unavailable');
- const peaks=[];
- if(peakCPU!=null)peaks.push('CPU '+peakCPU.toFixed(1)+'%');
- if(peakGPU!=null)peaks.push('GPU '+peakGPU.toFixed(1)+'%');
- $('peaks').textContent=peaks.length?'Sampled peak during run · '+peaks.join(' · '):'';
- $('sampleStatus').textContent=new Date().toLocaleTimeString()+' · '+(data.monitor||'Restart PocketLab with the updated app.py');
-}
 async function pollUsage(){
- if(sampling||document.hidden||(!busy&&!(drawer.open&&pane===3)))return;
+ if(sampling||document.hidden||(!busy&&!(($('dock').open&&!$('runtimeTab').hidden))))return;
  sampling=true;
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3500);
  try{
@@ -194,7 +175,7 @@ async function api(path,data={}){
 }
 function toggle(active){
  busy=active;
- document.querySelectorAll('.run,.del,textarea,#add,#open,#all').forEach(e=>e.disabled=active);
+ document.querySelectorAll('.run,.del,#cells textarea,#add,#addText,#open,#all,#deviceTest,.insertAI').forEach(e=>e.disabled=active);
  setStatus(active?'Running':connected?'Ready':'Offline');
 }
 function setStatus(label){
@@ -204,7 +185,7 @@ function setStatus(label){
 function fail(err){toggle(false);setStatus('Check PC');$('msg').textContent=err.message;inspect()}
 function build(c){
  const el=document.createElement('section');
- el.innerHTML='<div class="row"><button class="run" aria-label="Run cell">▶</button><span class="label"></span><button class="del" aria-label="Delete cell">×</button></div><textarea aria-label="Cell source" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><div class="result"></div><small class="elapsed"></small>';
+ el.innerHTML='<div class="row"><button class="run" aria-label="Run cell"><i data-icon="run"></i></button><span class="label"></span><button class="explain" title="Ask about this cell" aria-label="Ask about this cell"><i data-icon="spark"></i></button><button class="del" aria-label="Delete cell"><i data-icon="trash"></i></button></div><textarea aria-label="Cell source" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><div class="result"></div><small class="elapsed"></small>';
  const ta=el.querySelector('textarea'),run=el.querySelector('.run'),label=el.querySelector('.label');
  const code=c.cell_type==='code';
  run.hidden=!code;label.textContent=code?'[ ]  Python':'Markdown · source';
@@ -221,13 +202,15 @@ function build(c){
  };
  el.querySelector('.del').onclick=async()=>{if(!c.source||await ask('Delete cell?','This removes the cell and its output. Use Edit → Undo delete to restore it.','Delete',{icon:'delete',risk:true})){selected=doc.cells.indexOf(c);deleted={index:selected,c};doc.cells.splice(selected,1);render()}};
  run.onclick=()=>execute([c]);
+ el.querySelector('.explain').onclick=()=>{select(doc.cells.indexOf(c));pocketChat.prepare('Explain the selected cell in a few sentences.','cell')};
+ drawIcons(el);
  if(code)editor(ta,c);
  $('cells').append(el);resize();if(code)ta.onscroll();return ta;
 }
 function render(){$('title').value=doc.title;$('cells').replaceChildren();doc.cells.forEach(build);select(selected);persist()}
 render();
 $('closeBooks').onclick=()=>$('shelf').close();
-window.addEventListener('resize',()=>document.querySelectorAll('textarea').forEach(ta=>{
+window.addEventListener('resize',()=>document.querySelectorAll('#cells textarea').forEach(ta=>{
  const y=ta.scrollTop;ta.style.height='auto';ta.style.height=Math.min(550,ta.scrollHeight+4)+'px';ta.scrollTop=y;if(ta.onscroll)ta.onscroll();
 }));
 async function execute(list){
@@ -239,7 +222,7 @@ async function execute(list){
  if(cell.cell_type!=='code')continue;
  const el=$('cells').children[doc.cells.indexOf(cell)],label=el.querySelector('.label'),out=el.querySelector('.result');
  clearCell(cell);showTime(cell,el);const started=performance.now();label.textContent='[*]  Running';out.replaceChildren();
- let r=await api('run',{code:cell.source});const id=r.id;
+ let r=await api('run',{code:cell.source,expected:liveMode});const id=r.id;
  if(navigator.userAgent.includes('PocketLabAndroid'))prompt('__pocketlab_watch__',id);
  while(r.running&&current===epoch){await new Promise(done=>setTimeout(done,220));if(current!==epoch)return;el.querySelector('.elapsed').textContent='Running · '+duration((performance.now()-started)/1000);try{r=await api('status')}catch(err){
  if(!(err instanceof TypeError)||!window.PocketTransport)throw err;
@@ -253,7 +236,7 @@ async function execute(list){
  for(const png of r.images)cell.outputs.push({output_type:'display_data',metadata:{},data:{'image/png':png}});
  showOutput(cell,el);
  cell.metadata={...cell.metadata,pocketlab:{seconds:r.elapsed}};
- showTime(cell,el);editVersion++;
+ showTime(cell,el);editVersion++;window.contextChanged?.();
  if(activeBook)$('note').textContent=activeBook.name+' · Save to PC to update outputs';
  if(r.failed){el.scrollIntoView({block:'nearest'});break}
  }
@@ -284,6 +267,7 @@ function clearCell(c){
 function select(i){
  selected=Math.max(0,Math.min(i,doc.cells.length-1));
  [...$('cells').children].forEach((el,j)=>el.classList.toggle('selected',j===selected));
+ if(window.contextChanged)window.contextChanged()
 }
 function showOutput(c,el){
  if(c.cell_type!=='code')return;
@@ -336,7 +320,7 @@ async function pdf(){
 $('open').onclick=()=>$('file').click();
 async function replaceDraft(next){
  if(busy||!(await ask('Replace this draft?','Save first to keep your current work. Python variables stay until restart. Only run code you trust.','Replace',{risk:true,icon:'switch'})))return;
- activeBook=null;doc=next;deleted=null;selected=0;render();$('msg').textContent='';window.scrollTo(0,0);return true
+ pocketChat.resetNotebook();activeBook=null;doc=next;deleted=null;selected=0;render();$('msg').textContent='';window.scrollTo(0,0);return true
 }
 $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;e.target.value='';
@@ -367,17 +351,17 @@ function menu(tab,name){
  ['Delete cell',()=>$('cells').children[selected].querySelector('.del').click(),none],
  ['Undo delete',()=>{insert(deleted.c.cell_type,deleted.index,deleted.c);deleted=null},!deleted],
  null,['Clear all outputs',async()=>{if(await ask('Clear all outputs?','This removes results from every cell. Your code and variables stay.','Clear outputs',{risk:true,icon:'clear'})){doc.cells.forEach(clearCell);render()}}]],
- View:[['Notebook sidebar',()=>openDrawer(0)],['Find in notebook',()=>openDrawer(2)],null,[document.body.classList.contains('hideOutputs')?'Show outputs':'Hide outputs',()=>document.body.classList.toggle('hideOutputs')],
+ View:[['AI assistant',()=>showPanel('assistant')],...(onPhone?[]:[['Projects',()=>showPanel('projects')]]),['Notebook sidebar',()=>openDrawer(0)],['Find in notebook',()=>openDrawer(2)],null,[document.body.classList.contains('hideOutputs')?'Show outputs':'Hide outputs',()=>document.body.classList.toggle('hideOutputs')],
  [document.body.classList.contains('large')?'Standard text':'Larger text',()=>{document.body.classList.toggle('large');render()}],
  ['Go to top',()=>window.scrollTo(0,0)],['Go to bottom',()=>window.scrollTo(0,document.body.scrollHeight)]],
  Insert:[['Code cell above',()=>insert('code',selected)],['Code cell below',()=>insert('code',none?0:selected+1)],['Markdown cell below',()=>insert('markdown',none?0:selected+1)]],
- Runtime:[...(document.querySelector('meta[name=key]').content==='phone'||navigator.userAgent.includes('PocketLabAndroid')?[]:[['Pair phone',pairPhone,false,true]]),['Resource usage',()=>{openDrawer(3);$('metrics').scrollIntoView({block:'center'})},false,true],['Insert CPU/GPU test',()=>insert('code',doc.cells.length,{cell_type:'code',source:"# Run this same cell once per runtime. Change repeats for longer testing.\ndef pocketlab_benchmark(repeats=10):\n    import sys, time, statistics\n    import numpy as np\n    print(\"Python:\", sys.executable)\n    print(\"Selected device:\", device)\n    a, b = np.random.default_rng(42).standard_normal((2,2048,2048), dtype=np.float32)\n    expected = a[:4].astype(float) @ b[:, :4].astype(float)\n    try:\n        import torch\n    except ModuleNotFoundError as err:\n        if err.name != 'torch' or str(device) != 'cpu':\n            raise\n        print('NumPy CPU fallback. Compare like for like using PyTorch on both.')\n        def batch(n):\n            for _ in range(n):\n                result = a @ b\n            return result[:4,:4], 'cpu'\n    else:\n        print('PyTorch:', torch.__version__)\n        if torch.device(device).type == 'privateuseone':\n            import torch_directml\n            print('GPU:', torch_directml.device_name(torch.device(device).index or 0))\n        x, y = torch.from_numpy(a).to(device), torch.from_numpy(b).to(device)\n        def batch(n):\n            for _ in range(n):\n                result = x @ y\n            # Read back one result per batch to wait for the device.\n            return result.cpu().numpy()[:4,:4], str(result.device)\n    batch(2)\n    times=[]\n    for _ in range(5):\n        start=time.perf_counter()\n        actual, label=batch(repeats)\n        times.append(1000*(time.perf_counter()-start)/repeats)\n    print('Result device:',label)\n    print('Products timed:',5*repeats)\n    print('Median ms per product:',round(statistics.median(times),3))\n    print('Timed seconds:',round(sum(times)*repeats/1000,3))\n    print('16 reference values match:',np.allclose(actual,expected,atol=0.01,rtol=0.001))\npocketlab_benchmark()\n"})],['Change runtime type…',()=>openDrawer(3)],['Insert device test',()=>insert('code',doc.cells.length,{cell_type:'code',source:"import sys\nimport torch\nprint(\"Python\", sys.executable)\nprint(\"PyTorch\", torch.__version__)\nx = torch.tensor([2., 3.]).to(device)\ny = x * x\nprint(\"Device\", y.device)\nprint(\"Result\", y.cpu().tolist())\nassert y.cpu().tolist() == [4.0, 9.0]\n"})],null,['Run selected cell',()=>execute([c]),c?.cell_type!=='code'],['Run all',()=>$('all').click()],['Run from selected cell',()=>execute(doc.cells.slice(selected)),none],null,['Reconnect',()=>manage('reconnect')],[busy?'Stop and restart':'Restart Python',()=>manage('reset'),changing||!connected,true],['Disconnect and delete runtime',()=>manage('disconnect'),changing||!connected,true]]
+ Runtime:[...(onPhone?[]:[['Pair phone',pairPhone,false,true]]),['Resource usage',()=>openDrawer(3),false,true],['Insert CPU/GPU test',()=>insert('code',doc.cells.length,{cell_type:'code',source:"# Run this same cell once per runtime. Change repeats for longer testing.\ndef pocketlab_benchmark(repeats=10):\n    import sys, time, statistics\n    import numpy as np\n    print(\"Python:\", sys.executable)\n    print(\"Selected device:\", device)\n    a, b = np.random.default_rng(42).standard_normal((2,2048,2048), dtype=np.float32)\n    expected = a[:4].astype(float) @ b[:, :4].astype(float)\n    try:\n        import torch\n    except ModuleNotFoundError as err:\n        if err.name != 'torch' or str(device) != 'cpu':\n            raise\n        print('NumPy CPU fallback. Compare like for like using PyTorch on both.')\n        def batch(n):\n            for _ in range(n):\n                result = a @ b\n            return result[:4,:4], 'cpu'\n    else:\n        print('PyTorch:', torch.__version__)\n        if torch.device(device).type == 'privateuseone':\n            import torch_directml\n            print('GPU:', torch_directml.device_name(torch.device(device).index or 0))\n        x, y = torch.from_numpy(a).to(device), torch.from_numpy(b).to(device)\n        def batch(n):\n            for _ in range(n):\n                result = x @ y\n            # Read back one result per batch to wait for the device.\n            return result.cpu().numpy()[:4,:4], str(result.device)\n    batch(2)\n    times=[]\n    for _ in range(5):\n        start=time.perf_counter()\n        actual, label=batch(repeats)\n        times.append(1000*(time.perf_counter()-start)/repeats)\n    print('Result device:',label)\n    print('Products timed:',5*repeats)\n    print('Median ms per product:',round(statistics.median(times),3))\n    print('Timed seconds:',round(sum(times)*repeats/1000,3))\n    print('16 reference values match:',np.allclose(actual,expected,atol=0.01,rtol=0.001))\npocketlab_benchmark()\n"})],['Change runtime type…',()=>openDrawer(3)],['Insert device test',()=>insert('code',doc.cells.length,{cell_type:'code',source:"import sys\nimport torch\nprint(\"Python\", sys.executable)\nprint(\"PyTorch\", torch.__version__)\nx = torch.tensor([2., 3.]).to(device)\ny = x * x\nprint(\"Device\", y.device)\nprint(\"Result\", y.cpu().tolist())\nassert y.cpu().tolist() == [4.0, 9.0]\n"})],null,['Run selected cell',()=>execute([c]),c?.cell_type!=='code'],['Run all',()=>$('all').click()],['Run from selected cell',()=>execute(doc.cells.slice(selected)),none],null,['Reconnect',()=>manage('reconnect')],[busy?'Stop and restart':'Restart Python',()=>manage('reset'),changing||!connected,true],['Disconnect runtime',()=>manage('disconnect'),changing||!connected,true]]
  };
  closeMenu();tab.setAttribute('aria-expanded','true');panel.replaceChildren();
  for(const item of entries[name]){
  if(!item){panel.append(document.createElement('hr'));continue}
  const [label,action,disabled,allowBusy]=item,btn=document.createElement('button');
- if(['Delete cell','Clear all outputs','Disconnect and delete runtime'].includes(label))btn.dataset.risk='';
+ if(['Delete cell','Clear all outputs','Disconnect runtime'].includes(label))btn.dataset.risk='';
  btn.textContent=label;btn.disabled=!!disabled||(busy&&!allowBusy);
  btn.onclick=()=>{closeMenu();action()};panel.append(btn)
  }
@@ -388,7 +372,7 @@ tabs.forEach(t=>{t.setAttribute('aria-expanded','false');t.onclick=()=>t.getAttr
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('nav'))closeMenu()});
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape')closeMenu();
- if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!document.querySelector('dialog[open]'))savePC(e.shiftKey)}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!document.querySelector('dialog[open]:not(#dock)')&&(!dock.open||wide.matches))savePC(e.shiftKey)}
 });
 // Workspace drawer
 let pane=0,folder='',folderEntries=[],changing=false,infoSeq=0;
@@ -406,12 +390,12 @@ function sizeText(n){
  return n>=1073741824?(n/1073741824).toFixed(2)+' GiB':n>=1048576?(n/1048576).toFixed(1)+' MiB':n>=1024?(n/1024).toFixed(1)+' KiB':n+' B'
 }
 function openDrawer(i){
+ if(i===3){showPanel('runtime');return}
  pane=i;note('');
  if(!drawer.open)drawer.showModal();
  drawerTabs.forEach((t,j)=>{t.classList.toggle('active',j===i);$('pane'+j).hidden=i!==j});
  if(i===0)listFiles(folder);
- if(i===3){drawer.scrollTop=0;pollUsage()}
- if(i===1||i===3)inspect();
+ if(i===1)inspect();
  if(i===2){search();$('find').focus()}
 }
 drawerTabs.forEach((t,i)=>t.onclick=()=>openDrawer(i));
@@ -485,46 +469,40 @@ $('pick').onchange=async e=>{
  }
  $('upload').disabled=false;note(['Uploaded '+done+' of '+batch.length,...errors].join('\n'));await listFiles(folder)
 };
-function metric(label,value,percent){
- const row=node($('metrics'),'div');row.className='metric';node(row,'small',label);node(row,'div',value);
- if(Number.isFinite(percent)){const bar=node(row,'meter');bar.max=100;bar.value=percent}
-}
 async function inspect(){
  const seq=++infoSeq;
  try{
  const r=await api('info');if(seq!==infoSeq||changing)return;
  connected=r.alive;members=r.alive?r.members||{}:{};knownNames=r.alive?(r.variables||[]).map(v=>v.name):[];
- $('deviceName').textContent=r.mode.toUpperCase();
+ liveMode=r.mode;
+ $('deviceName').textContent=runtimeNames[r.mode];
  if(!busy)setStatus(!connected?'Offline':r.running?'Busy':'Ready');
- for(const m of ['cpu','gpu']){
- $(m).classList.toggle('active',r.mode===m&&r.alive);$(m).disabled=busy||changing||(r.mode===m&&r.alive)
- }
- $('details').textContent=r.alive?r.adapter+' · Python '+r.version:'Disconnected. Select a runtime or use Runtime → Reconnect.';
- if(r.alive)node($('details'),'small',r.python);
+ renderRuntime(r);
  const box=$('vars');box.replaceChildren();
  for(const v of r.variables||[]){
  if(!(v.name+' '+v.type).toLowerCase().includes($('varQuery').value.toLowerCase()))continue;
  const row=node(box,'div');node(row,'code',v.name+' · '+v.type);node(row,'small',v.preview)
  }
  if(!box.children.length)node(box,'p','No matching variables')
- }catch(e){if(seq===infoSeq&&!changing&&drawer.open)note('Runtime details: '+e.message)}
+ }catch(e){if(seq===infoSeq&&!changing){connected=false;setStatus('Offline');$('switchMessage').textContent='Runtime details unavailable. '+e.message}}
 }
 $('varQuery').oninput=inspect;
 async function switchTo(mode){
- if(busy||changing||!(await ask('Switch to '+mode.toUpperCase()+'?','Python variables will clear. Run cells again to refresh their outputs.','Switch',{icon:'switch'})))return;
- changing=true;++epoch;toggle(true);setStatus('Starting');$('cpu').disabled=$('gpu').disabled=true;note('Starting and checking '+mode.toUpperCase()+'…');
+ if(busy||changing||!(await ask('Switch to '+runtimeNames[mode]+'?','Python variables will clear. Run cells again to refresh their outputs.','Switch',{icon:'switch'})))return;
+ changing=true;++epoch;toggle(true);setStatus('Starting');
+ document.querySelectorAll('.runtimeOption').forEach(el=>el.disabled=true);
+ $('switchMessage').textContent='Starting and checking '+runtimeNames[mode]+'…';
  try{
- await api('switch',{mode});count=0;deleted=null;
- note('Runtime changed. Rerun cells to refresh outputs.');
- $('msg').textContent='Runtime changed. Rerun cells to refresh outputs.';
- }catch(e){note('Could not switch. '+e.message)}
- finally{changing=false;toggle(false);inspect()}
+  await api('switch',{mode});count=0;deleted=null;
+  $('switchMessage').textContent='Runtime changed. Rerun cells to refresh outputs.';
+  $('msg').textContent='Runtime changed. Rerun cells to refresh outputs.';
+ }catch(e){$('switchMessage').textContent='Could not switch. '+e.message}
+ finally{changing=false;toggle(false);await inspect()}
 }
-$('cpu').onclick=()=>switchTo('cpu');$('gpu').onclick=()=>switchTo('gpu');
-inspect();
+for(const m of Object.keys(runtimeNames))$(m).onclick=()=>switchTo(m);
 setInterval(pollUsage,1000);
 setInterval(()=>{if(drawer.open&&!changing&&pane===1)inspect()},3500);
-; // PocketLab compact 0.6.5
+; // PocketLab compact 0.7.1
 
 (()=>{
  const icon=$('saveIndicator'),detail=$('note');

@@ -63,22 +63,16 @@ def kernel(mode,check):
     plt.show = lambda *a, **kw: None
     device='cpu'
     name='CPU'
-    if mode=='gpu':
-        import torch, torch_directml as dml
-        config=json.loads((Path(__file__).parent/'runtimes.json').read_text())
-        index=config.get('directml_adapter',0)
-        adapters=[dml.device_name(i) for i in range(dml.device_count())]
+    proof=None
+    if mode in ('gpu','cuda') or check or mode=='project':
+        from verify import check as verify_device
+        config_path=Path(__file__).resolve().parent/'runtimes.json'
+        config=json.loads(config_path.read_text()) if config_path.is_file() else {}
+        backend=config.get('project_backend','cpu') if mode=='project' else mode
+        device,proof=verify_device(backend,config)
+        name=proof['adapter']
         if check:
-            print('DirectML adapters',adapters,flush=True)
-        if not 0 <= index < len(adapters):
-            raise RuntimeError('No matching DirectML adapter')
-        name=adapters[index]
-        device=dml.device(index)
-        a=torch.tensor([2.,3.]).to(device)
-        b=a*a
-        if b.device.type=='cpu' or b.cpu().tolist()!=[4.,9.]:
-            raise RuntimeError('DirectML tensor check failed')
-        del a,b
+            print(json.dumps(proof),flush=True)
     ns['device']=device
     if check:
         print(name,device,'ready')
@@ -87,7 +81,7 @@ def kernel(mode,check):
     def send(data):
         protocol.write(json.dumps(data).encode()+b'\n')
         protocol.flush()
-    send(dict(mode=mode,adapter=name,python=sys.executable,version=sys.version.split()[0],variables=summary(ns)))
+    send(dict(mode=mode,proof=proof,adapter=name,python=sys.executable,version=sys.version.split()[0],variables=summary(ns)))
     for line in commands:
         source = json.loads(line)
         output, images, failed = io.StringIO(), [], False

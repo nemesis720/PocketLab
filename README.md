@@ -1,93 +1,53 @@
 # PocketLab
 
-Write Python on your Android phone and run it on your Windows PC. PocketLab uses your PC’s CPU or GPU over your home network. You can also work directly in the PC browser. No cloud account is needed.
+PocketLab is a local Python notebook workspace with an Android companion. Run a cell on your PC, inspect the result from your phone and ask a local model about the code. The notebook works without a cloud account.
 
-![PocketLab notebook with a Hello World cell and a Python benchmark](docs/notebook.webp)
+**Desktop 0.7.1 · Android 0.4.0 preview**
 
-## PocketLab on Android
+[Windows guide](desktop/Windows-Guide.md) · [Android setup](PocketLabAndroid/Setup.md) · [Validation and limitations](docs/VALIDATION.md) · [Licence](LICENSING.md)
 
-| Run Python cells | Open and save notebooks | Manage the runtime |
-| :---: | :---: | :---: |
-| ![Python version and execution time](docs/android-notebook.png) | ![File menu on Android](docs/android-files.png) | ![Runtime menu on Android](docs/android-runtime.png) |
+![Damped oscillator drawn by a live PocketLab CPU notebook with system readings](docs/notebook.png)
 
-## More screenshots
+## First run
 
-<details>
-<summary><strong>Runtime and resource usage</strong></summary>
+1. On Windows x64, run PocketLab-Setup-0.7.1.exe. To build it from source, follow [the build instructions](desktop/README.md). Close any running copy and save your notebooks before choosing Update. Initial setup needs internet access.
+2. Open PocketLab and click **Run all**. The sample uses NumPy and Matplotlib to plot a damped oscillator. Runtime settings and memory readings are on the right or behind the status button on a small screen.
+3. To check an accelerator, select **NVIDIA CUDA** or **DirectML**, then **Insert device test** and run that cell. Switching runtimes clears variables. Pass the supplied `device` variable to PyTorch. Installing a GPU runtime alone does not move CPU code to a GPU.
+4. For optional AI assistance, install Ollama separately. Quit any running tray instance and use **Start → PocketLab → Launch Local AI** for local-only mode. Under **Assistant → Models**, download a model or pick one already installed. Check the selected context before sending a question.
+5. For Android access, install the preview APK or [build your own](PocketLabAndroid/README.md). Use **Pair phone** on a trusted private network. Save the current notebook to the PC and use **File → Open from PC** on Android. Both devices share variables. Editor drafts remain separate.
 
-Choose between CPU and GPU, then check RAM, CPU load and GPU memory while your code runs.
+**Only pair a device you trust.** The phone can execute Python with your Windows account's permissions. Keep QR codes private, review all code before running it and do not expose the server to the public internet. Replacing a pairing revokes the earlier token. Use **Forget phone and stop Wi-Fi** to revoke access at any time.
 
-![Runtime panel with CPU and DirectML options and PC resource monitors](docs/runtime.webp)
+## Work with a local model
 
-</details>
+Open **Assistant → Chat** beside the notebook. Use the diagonal arrows for more room. A paired phone shows the same chat controls at full width. The model selector switches models, and **Models** lists installed weights, loaded status and reported VRAM. You can download and delete models from the desktop.
 
-<details>
-<summary><strong>Connect a phone over Wi-Fi</strong></summary>
+Choose exactly which code to attach and preview it before sending. Stream an answer, stop generation, copy formatted code or insert a Python cell for manual review. Adjust temperature, reply length and how long a model stays loaded under **Assistant settings**. Optional local clients for TensorRT-LLM and NVIDIA NIM remain available.
 
-On your PC, open **Runtime → Pair phone**. Scan the code with the Android app.
+See the [local AI guide](desktop/Windows-Guide.md#local-ai) for setup and chat privacy. No models ship with the app.
 
-<p align="center">
-  <img src="docs/pairing.webp" width="420" alt="Windows pairing dialog with the QR code hidden">
-</p>
+## Review an AI Workbench archive
 
-</details>
+Select **Projects → Review project ZIP**. PocketLab looks for `.project/spec.yaml`, identifies the base image and lists requirements, notebooks and items that need manual review. Choose **Import copies** to bring supported notebook source into the PC library. This is a partial migration. The original container, startup hooks, credentials, datasets and models stay outside PocketLab.
 
-<details>
-<summary><strong>Paired desktop and Android previews</strong></summary>
+![Workbench project preview listing Python dependencies and a startup hook for manual review](docs/projects.png)
 
-<p align="center">
-  <img src="docs/PocketLab-Desktop.png" width="70%" alt="PocketLab pairing window on Windows">
-  <img src="docs/PocketLab-Mobile.png" width="26%" alt="Choosing the GPU in the mobile editor">
-</p>
+Export the active runtime's package versions and restore them as a separate project on a compatible system. The [Windows guide](desktop/Windows-Guide.md) includes the environment, container and SSH commands.
 
-*Desktop and mobile interface previews with sample data.*
+## Mobile workspace
 
-</details>
+<p align="center"><img src="docs/mobile-preview.png" width="320" alt="A paired mobile browser running another cell against the same Python signal"></p>
 
-## Try it
+The mobile screenshot is from a browser test of a paired TLS session. The companion adds QR scanning, token storage, reconnection, coding keys and optional job notifications. The desktop update keeps the Android 0.4.0 transport. See the validation notes for the scope of hardware tests.
 
-1. **Windows 0.6.5** — Install [NSIS](https://nsis.sourceforge.io/Download) on Windows x64. Run `desktop/Build.bat`, then open `desktop/PocketLab-Setup-0.6.5.exe`. Setup needs internet access and checks both the CPU and DirectML GPU environments. See the [Windows build guide](desktop/README.md).
-2. **Android 0.3.0** — Open `PocketLabAndroid` in Android Studio with Android SDK 35 and JDK 17 or 21. Run `Build-Update.bat` in that folder. Install the resulting debug APK on your Android 8+ phone. See the [Android build guide](PocketLabAndroid/README.md).
-3. **Pair** — Connect both devices to the same trusted network. Start PocketLab on Windows. Choose **Runtime → Pair phone → Show QR code**. Tap **Scan QR code** on your phone.
-4. **Run a cell** — Try the example below on your phone. The result should show Windows and the Python environment on the PC.
+## How it runs
 
-```python
-import platform
-import sys
+| Component | Responsibility |
+| --- | --- |
+| Desktop server | Serves the editor on loopback, stores notebooks with revision checks and coordinates one Python worker. |
+| Python worker | Keeps variables alive, executes cells, returns text and plots, and checks a selected GPU before the switch completes. |
+| Phone listener | Opens on a selected private interface. Exchanges a short-lived QR secret for a revocable token. |
+| Model client | Talks to local HTTP services. No API key or model weights ship with the application. |
+| Project tools | Review Workbench archives, capture package versions and register a project environment or a local container. |
 
-print(platform.system())
-print(sys.executable)
-```
-
-> **Keep the QR code private.** Anyone who pairs can run Python and access files with your Windows permissions. Only pair your own phone. Never expose the server to the internet. [Pairing and access guide](PocketLabAndroid/Setup.md)
-
-## Working with notebooks
-
-- Switch between CPU and DirectML GPU environments in **Runtime**. Check memory use and try the [runtime check notebook](desktop/PocketLab/Runtime-check.ipynb). GPU code must send its work to the GPU.
-- Run Python cells with PyTorch or OpenML. Export your work as a notebook, Python script or PDF.
-- Keep the PC awake and the server running. One phone can pair at a time. Both devices share a Python session, but edits do not sync live. Save the notebook to the PC and reopen it on the other device.
-
-## Session controls
-
-Update Windows first, then build the phone update on the same PC as your previous debug build. Run PocketLabAndroid/Build-Update.bat or use Android Studio. Transfer the resulting APK to your phone. Use the same application ID and signing key for an in-place update.
-
-Log out clears the saved PC on the phone. When reachable, the server also revokes the token. Jobs on the PC continue. Offline logout cannot revoke the server token until you use Runtime > Pair phone > Forget phone on the PC or pair a new phone.
-
-If Wi-Fi drops, the app shows the Scan QR page and checks for recovery. If Python stops, tap Restart Python there. Reconnecting to an existing session does not submit code again.
-
-## Maintenance
-
-Run the latest setup file to manage an existing installation. Save your work and stop the PC server first.
-
-- Update applies the version in the setup file. Working runtimes can be reused offline.
-- Repair restores bundled files, reinstalls required dependencies, checks both runtimes and recreates shortcuts. Broken Python environments are moved aside when they cannot start. Check Setup.log for details.
-- Uninstall removes managed environments including any custom packages, shortcuts and app files. The workspace, runtime settings and phone pairing remain. Revoke phone access first if needed.
-
-## Release checks
-
-- On the PC, open Runtime > Pair phone. A paired phone should show the status without a broken image.
-- Show a new QR on a trusted network. Only scan with your own phone. The code grants permission to run Python on the PC.
-- Confirm the image disappears after pairing or expiry. Check that an existing pairing still works after reopening the dialog.
-- Run one cell in each runtime and confirm OpenML imports.
-
-Commit changes to the files in this repository before building. Put the generated installer and APK in release downloads. Keep local notebooks, private keys and virtual environments out of Git.
+PocketLab is an independent project with no NVIDIA affiliation or endorsement. The supported workflows and remaining hardware checks are listed in [Validation](docs/VALIDATION.md). PocketLab is released under the [GPL version 3](LICENSE). See [licensing](LICENSING.md) for third-party notices.

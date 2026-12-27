@@ -16,5 +16,5 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-echo Built PocketLab-Setup-0.6.5.exe
+echo Built PocketLab-Setup-0.7.1.exe
 pause
