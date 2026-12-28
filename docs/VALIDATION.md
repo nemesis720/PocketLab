@@ -11,7 +11,7 @@
 | Other states | Exercised a disconnected server. Used fixtures for an empty inventory, partial download progress, interrupted replies, literal markup, code language handling, low memory and phone permissions. |
 | Package | Built with NSIS 3.11. An archive test and byte comparisons passed for 34 payload files. JavaScript parsed separately and as the single script served to the Android companion. |
 
-Run the unsigned installer on Windows x64 to verify Update on an existing installation. The build machine did not have Windows, a physical Android phone or a GPU. See the owner's hardware demo below for what has since been run on real devices. The CPU, CUDA, DirectML and Android runtime implementations are unchanged. Prior hardware results do not certify this build.
+Run the unsigned installer on Windows x64 to verify Update on an existing installation. The build machine did not have Windows, a physical Android phone or a GPU. See the owner's hardware tests below for what has since been run on real devices. The CPU, CUDA, DirectML and Android runtime implementations are unchanged. Prior hardware results do not certify this build.
 
 A test alias ending in `:local` appeared in the Ollama list but resolved to `:latest` on the server during model lookup. Use an ordinary tag, such as `qwen2.5-coder:0.5b`. Model output can contain incorrect variable names or calculations. Check every proposed cell before running it.
 
@@ -26,6 +26,10 @@ A [screen recording](phone-demo.mp4) from 28 December 2026 shows the Android app
 | Device test | 50 timed products on `privateuseone:0`, median 3.364 ms per product. All 16 reference values matched. |
 
 The model wrote CUDA code for the AMD card, which correctly reported that CUDA was not available. The recording does not cover pairing, QR scanning, reconnection, notifications, USB, installer Update or Repair, or any NVIDIA GPU. The status bar is cropped and the Windows username is covered.
+
+## RTX 3050 laptop
+
+The owner tested the CUDA runtime on a laptop with an NVIDIA GeForce RTX 3050, together with the Android app on a phone. This is an owner-reported result. The PocketLab version, driver version and timings were not recorded here, and it is separate from the screen recording above. To produce a report with timings, use the hardware check below.
 
 ## Automated tests
 
@@ -45,7 +49,7 @@ All 14 tests passed on Linux with Python 3.12 and QR decoding enabled. The tests
 | --- | --- | --- |
 | Python | Linux CPU worker ran under Python 3.11.18 with torch 2.4.1+cpu, NumPy 1.26.4, PyArrow 17.0.0 and OpenML 0.15.2. The editor executed the sample and rendered the plot. | A Windows installation run. |
 | Windows | NSIS 3.11 compiled the unsigned installer. An archive test passed. Extracted payload files matched their sources. Windows x64 Python 3.11 dependency resolution succeeded separately for CPU, DirectML, cu126 and cu128. | Install, Update, Repair and Uninstall need a Windows PC. |
-| NVIDIA | Tested parser fixtures, driver-branch selection, unavailable readings and no-CUDA failure. Switching to a missing runtime preserved the original worker. | Real GPU telemetry and real CUDA arithmetic. No RTX result is claimed. |
+| NVIDIA | Tested parser fixtures, driver-branch selection, unavailable readings and no-CUDA failure. Switching to a missing runtime preserved the original worker. | The owner has since tested CUDA on an RTX 3050 laptop, as noted above. A saved report with timings and tests on other NVIDIA GPUs remain. |
 | AMD | Preserved DirectML's separate interpreter and existing adapter index during an update. | An RX 7600 passed in the 0.7.1 hardware demo above. Other Radeon cards remain untested. |
 | Android | Compiled Kotlin and checked SDK 35 manifest, APK alignment, packaged assets, and v2 and v3 signatures. Decoded a QR on Linux and exercised the TLS protocol over loopback. A paired browser ran a cell against the desktop's 500-sample array. | Physical phone camera, Wi-Fi, WebView bridge, Keystore, notifications, reconnect and USB. |
 | Ollama | A real local Qwen2.5-Coder 0.5B model was pulled, listed, queried with selected code and unloaded. The assistant returned Python and timing data. Inserting a suggestion produced no output until Run. | Check behavior with your larger models, device placement and memory pressure. |

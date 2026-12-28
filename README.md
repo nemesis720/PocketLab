@@ -50,4 +50,6 @@ Export the active runtime's package versions and restore them as a separate proj
 | Model client | Talks to local HTTP services. No API key or model weights ship with the application. |
 | Project tools | Review Workbench archives, capture package versions and register a project environment or a local container. |
 
+**Tested hardware:** the CUDA runtime has been tested on an NVIDIA GeForce RTX 3050 laptop with the Android app, and DirectML on a desktop AMD Radeon RX 7600. Other GPUs have not been tested.
+
 PocketLab is an independent project with no NVIDIA affiliation or endorsement. The supported workflows and remaining hardware checks are listed in [Validation](docs/VALIDATION.md). PocketLab is released under the [GPL version 3](LICENSE). See [licensing](LICENSING.md) for third-party notices.
