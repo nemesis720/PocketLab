@@ -28,6 +28,7 @@ See the [local AI guide](desktop/Windows-Guide.md#local-ai) for setup and chat p
 
 ## Review an AI Workbench archive
 
+
 Select **Projects → Review project ZIP**. PocketLab looks for `.project/spec.yaml`, identifies the base image and lists requirements, notebooks and items that need manual review. Choose **Import copies** to bring supported notebook source into the PC library. This is a partial migration. The original container, startup hooks, credentials, datasets and models stay outside PocketLab.
 
 ![Workbench project preview listing Python dependencies and a startup hook for manual review](docs/projects.png)
@@ -53,3 +54,7 @@ Export the active runtime's package versions and restore them as a separate proj
 **Tested hardware:** the CUDA runtime has been tested on an NVIDIA GeForce RTX 3050 laptop with the Android app, and DirectML on a desktop AMD Radeon RX 7600. Other GPUs have not been tested.
 
 PocketLab is an independent project with no NVIDIA affiliation or endorsement. The supported workflows and remaining hardware checks are listed in [Validation](docs/VALIDATION.md). PocketLab is released under the [GPL version 3](LICENSE). See [licensing](LICENSING.md) for third-party notices.
+
+## Development credits
+
+Md Sakir Ahmed created and leads PocketLab. OpenAI’s ChatGPT (Codex) assisted with coding, debugging, and documentation.
