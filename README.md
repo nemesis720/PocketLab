@@ -2,7 +2,7 @@
 PocketLab is a software that allows you to run your own Python notebook runtime on your local Windows machine and provides an android application to monitor the activity. 
 
 # From the Developer
-Hello there to anyone that reads this, I developed PocketLab for my personal usage. As someone who does a lot of experiments that last a long time...I sometimes walk around my home doing other things and as such it becomes a hassle for me to walk back to my monitor repeatedly to check if my experiments failed, ran into a bug, or is having some other issues. Due to these reasons I developed PocketLab which has a windows and an apk version which go hand in hand. You can run the windows version and complete the setup, it should automatically detect the GPU be it Nvidia or AMD. I personally have tested it for RTX 3050 and AMD Radeon 7600 although I have not configured it yet for ROCM as for the RX7600, directML is the only viable option. It should run fine but expect some issues during tensor or matmul calculations cause I have personally faced it while diagonal approximation of Fisher Information Matrix.
+Hello there to anyone that reads this, I developed PocketLab for my personal usage. As someone who does a lot of experiments that last a long time...I sometimes walk around my home doing other things and as such it becomes a hassle for me to walk back to my monitor repeatedly to check if my experiments failed, ran into a bug, or is having some other issues. Due to these reasons I developed PocketLab which has a windows and an apk version which go hand in hand. You can run the windows version and complete the setup, it should automatically detect the GPU be it Nvidia or AMD. I personally have tested it for RTX 3050 and AMD Radeon 7600 although I have not configured it yet for ROCm as for the RX7600, directML is the only viable option. It should run fine but expect some issues during tensor or matmul calculations cause I have personally faced it while diagonal approximation of Fisher Information Matrix.
 
 **Desktop 0.7.1 · Android 0.4.0 preview**
 
@@ -12,7 +12,7 @@ Hello there to anyone that reads this, I developed PocketLab for my personal usa
 
 ## First run
 
-1. On Windows x64 first run the PocketLab-Setup-0.7.1.exe. To build it from source you can follow [the build instructions](desktop/README.md). Save the notebook, then close it before choosing to update. The initial setup needs an internet access to download the libraries and to set the venv.
+1. On Windows x64 first run the PocketLab-Setup-0.7.1.exe. To build it from source you can follow [the build instructions](desktop/README.md). Save the notebook, then close the app before choosing to update. The initial setup needs an internet access to download the libraries and to set the venv.
 2. Open PocketLab and then click on **Run all**. The sample uses NumPy and Matplotlib to plot a damped oscillator. You can then click on runtime settings and memory readings which are on the right or behind the status button when on a small screen.
 3. To check an accelerator first select **NVIDIA CUDA** or **DirectML** and then on **Insert device test** and then run that cell. 
 4. For optional AI assistance you need to install Ollama separately.
