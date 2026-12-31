@@ -1,6 +1,6 @@
 # PocketLab
 
-PocketLab is a local Python notebook workspace with an Android companion. Run a cell on your PC, inspect the result from your phone and ask a local model about the code. The notebook works without a cloud account.
+Hello there to anyone that reads this, I developed PocketLab for my personal usage. As someone who does a lot of experiments that last a long time...I sometimes walk around my home doing other things and as such it becomes a hassle for me to walk back to my monitor repeatedly to check if my experiments failed, ran into a bug, or is having some other issues. Due to these reasons I developed PocketLab which has a windows and an apk version which go hand in hand. You can run the windows version and complete the setup, it should automatically detect the GPU be it Nvidia or AMD. I personally have tested it for RTX 3050 and AMD Radeon 7600 although I have not configured it yet for RDNA as for the RX7600, directML is the only viable option. It should run fine but expect some issues during tensor or matmul calculations cause I have personally faced it while diagonal approximation of FIM.
 
 **Desktop 0.7.1 · Android 0.4.0 preview**
 
@@ -10,26 +10,31 @@ PocketLab is a local Python notebook workspace with an Android companion. Run a 
 
 ## First run
 
-1. On Windows x64, run PocketLab-Setup-0.7.1.exe. To build it from source, follow [the build instructions](desktop/README.md). Close any running copy and save your notebooks before choosing Update. Initial setup needs internet access.
-2. Open PocketLab and click **Run all**. The sample uses NumPy and Matplotlib to plot a damped oscillator. Runtime settings and memory readings are on the right or behind the status button on a small screen.
-3. To check an accelerator, select **NVIDIA CUDA** or **DirectML**, then **Insert device test** and run that cell. Switching runtimes clears variables. Pass the supplied `device` variable to PyTorch. Installing a GPU runtime alone does not move CPU code to a GPU.
-4. For optional AI assistance, install Ollama separately. Quit any running tray instance and use **Start → PocketLab → Launch Local AI** for local-only mode. Under **Assistant → Models**, download a model or pick one already installed. Check the selected context before sending a question.
-5. For Android access, install the preview APK or [build your own](PocketLabAndroid/README.md). Use **Pair phone** on a trusted private network. Save the current notebook to the PC and use **File → Open from PC** on Android. Both devices share variables. Editor drafts remain separate.
+1. On Windows x64 first run the PocketLab-Setup-0.7.1.exe. To build it from source you can follow [the build instructions](desktop/README.md). Please close any running copy and save your notebooks before choosing to update. The initial setup needs an internet access to download the libraries and to set the venv.
+2. Open PocketLab and then click on **Run all**. The sample uses NumPy and Matplotlib to plot a damped oscillator. You can then click on runtime settings and memory readings which are on the right or behind the status button when on a small screen.
+3. To check an accelerator first select **NVIDIA CUDA** or **DirectML** and then on **Insert device test** and then run that cell. 
+4. For optional AI assistance you need to install Ollama separately.
+5. Quit any running tray instance and use **Start → PocketLab → Launch Local AI** for local-only mode. Under **Assistant → Models** you can download a model or pick one which is already installed. Check the selected context length before sending a question.
+6. For Android access, install the preview APK or [build your own](PocketLabAndroid/README.md). Use **Pair phone** on a trusted private network. Save the current notebook to the PC and use **File → Open from PC** on Android. Both devices share variables. Editor drafts remain separate.
 
-**Only pair a device you trust.** The phone can execute Python with your Windows account's permissions. Keep QR codes private, review all code before running it and do not expose the server to the public internet. Replacing a pairing revokes the earlier token. Use **Forget phone and stop Wi-Fi** to revoke access at any time.
+Import Notes:
+1. Switching runtimes clears the variables.
+2. Installing a GPU runtime alone does not move CPU code to a GPU.
+3. **Only pair a device you trust** as the phone can execute Python with your Windows account's permissions. Keep QR codes private and review all the code before running it.
+4. Replacing a pairing revokes the earlier token. Alternatively you can use **Forget phone and stop Wi-Fi** to revoke access at any time.
 
 ## Work with a local model
-
-Open **Assistant → Chat** beside the notebook. Use the diagonal arrows for more room. A paired phone shows the same chat controls at full width. The model selector switches models, and **Models** lists installed weights, loaded status and reported VRAM. You can download and delete models from the desktop.
-
-Choose exactly which code to attach and preview it before sending. Stream an answer, stop generation, copy formatted code or insert a Python cell for manual review. Adjust temperature, reply length and how long a model stays loaded under **Assistant settings**. Optional local clients for TensorRT-LLM and NVIDIA NIM remain available.
+1. Chat panel: Opens next to the notebook. Furthermore, you can use the diagonal arrows to give it more room but in a paired phonethe same controls are shown at full width.
+2. Models: You can switch models with the model selector. The "Models" panel shows installed weights, loaded status, and reported VRAM. While on desktop, you can also download and delete models.
+3. Code context: Choose exactly which code to attach and you can also preview it before sending.
+Responses: Answers stream in and you can stop generation, copy formatted code, or insert it as a Python cell for manual review.
+4. Settings: You can adjust temperature, reply length and how long a model stays loaded.
+5. Optional clients: Local clients for TensorRT-LLM and NVIDIA NIM are still available.
 
 See the [local AI guide](desktop/Windows-Guide.md#local-ai) for setup and chat privacy. No models ship with the app.
 
 ## Review an AI Workbench archive
-
-
-Select **Projects → Review project ZIP**. PocketLab looks for `.project/spec.yaml`, identifies the base image and lists requirements, notebooks and items that need manual review. Choose **Import copies** to bring supported notebook source into the PC library. This is a partial migration. The original container, startup hooks, credentials, datasets and models stay outside PocketLab.
+Select **Projects → Review project ZIP**. PocketLab looks for `.project/spec.yaml` then identifies the base image and lists requirements, notebooks and items that need manual review. Choose **Import copies** to bring supported notebook source into the PC library. This is a partial migration and the original container, startup hooks, credentials, datasets and models may stay outside PocketLab.
 
 ![Workbench project preview listing Python dependencies and a startup hook for manual review](docs/projects.png)
 
@@ -39,7 +44,7 @@ Export the active runtime's package versions and restore them as a separate proj
 
 <p align="center"><a href="docs/phone-demo.mp4"><img src="docs/phone-demo.png" width="320" alt="Play the phone demo: a DirectML device test on an AMD Radeon RX 7600, run from PocketLab on Android"></a></p>
 
-**[Watch the phone demo](docs/phone-demo.mp4)** (3 min 42 s, no sound). On a Moto G45 5G, it shows a chat with a local model, a switch from CPU to DirectML and a device test on an AMD Radeon RX 7600. The model suggests CUDA code for this AMD card, so review generated code before running it. The companion adds QR scanning, token storage, reconnection, coding keys and optional job notifications. The desktop update keeps the Android 0.4.0 transport. See the validation notes for the scope of hardware tests.
+**[Watch the phone demo](docs/phone-demo.mp4)** (3 min 42 s, no sound). The video was recorded on my Moto G45 5G and it shows a chat with a local model, a switch from CPU to DirectML and a device test on an AMD Radeon RX 7600.
 
 ## How it runs
 
@@ -53,8 +58,8 @@ Export the active runtime's package versions and restore them as a separate proj
 
 **Tested hardware:** the CUDA runtime has been tested on an NVIDIA GeForce RTX 3050 laptop with the Android app, and DirectML on a desktop AMD Radeon RX 7600. Other GPUs have not been tested.
 
-PocketLab is an independent project with no NVIDIA affiliation or endorsement. The supported workflows and remaining hardware checks are listed in [Validation](docs/VALIDATION.md). PocketLab is released under the [GPL version 3](LICENSE). See [licensing](LICENSING.md) for third-party notices.
+PocketLab is an independent project with no NVIDIA or AMD affiliations or endorsement. The supported workflows and remaining hardware checks are listed in [Validation](docs/VALIDATION.md). PocketLab is released under the [GPL version 3](LICENSE). See [licensing](LICENSING.md) for third-party notices.
 
 ## Development credits
 
-Md Sakir Ahmed created and leads PocketLab. OpenAI’s ChatGPT (Codex) assisted with coding, debugging, and documentation.
+Md Sakir Ahmed created and leads PocketLab. OpenAI’s ChatGPT (Codex) was used for coding and debugging assistance.
